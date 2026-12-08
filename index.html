@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Тренажёр преобразования формул</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f2f4fb;--card:#fff;--soft:#f6f8fc;--line:#e2e7f1;--line2:#c9d1e3;
+  --text:#18213a;--muted:#667089;
+  --primary:#4f46e5;--primary-h:#4338ca;--primary-soft:#eceeff;--on-primary:#fff;
+  --var:#1e40af;--var-bg:#e8f0ff;--var-line:#b7cdfa;
+  --op:#8a4b08;--op-bg:#fff4dc;--op-line:#f1d28a;
+  --num-bg:#f1f3f9;--num-line:#d3d9e8;
+  --st-bg:#f6f2ff;--st-line:#d9ccfa;
+  --danger:#e5484d;
+  --ok-bg:#e4f8ea;--ok-line:#4cc27a;--ok-text:#14532d;
+  --err-bg:#fdeceb;--err-line:#ef6b6b;--err-text:#8a1f1f;
+  --shadow:0 1px 2px rgba(24,33,58,.05),0 8px 24px -10px rgba(24,33,58,.14);
+  --math:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",Times,serif;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1424;--card:#171e33;--soft:#1c2440;--line:#2a3354;--line2:#3d4875;
+  --text:#e8ecf8;--muted:#94a0c0;
+  --primary:#818cf8;--primary-h:#9aa4fa;--primary-soft:#262d57;--on-primary:#0f1424;
+  --var:#a9c4ff;--var-bg:#1c2a52;--var-line:#34498a;
+  --op:#f6cd7a;--op-bg:#3a2f16;--op-line:#6b5524;
+  --num-bg:#202945;--num-line:#36427a;
+  --st-bg:#211c3d;--st-line:#4a3d85;
+  --ok-bg:#12301f;--ok-line:#2f9e5c;--ok-text:#b7f0cd;
+  --err-bg:#3a1618;--err-line:#c8454a;--err-text:#ffc9c9;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -10px rgba(0,0,0,.55);
+}}
+
+/* ===== Telegram Mini App: подхват темы ===== */
+:root[data-tg-theme="light"]{
+  --bg:var(--tg-theme-secondary-bg-color,#f2f4fb);
+  --card:var(--tg-theme-bg-color,#fff);
+  --soft:var(--tg-theme-secondary-bg-color,#f6f8fc);
+  --text:var(--tg-theme-text-color,#18213a);
+  --muted:var(--tg-theme-hint-color,#667089);
+  --line:var(--tg-theme-section-separator-color,#e2e7f1);
+  --primary:var(--tg-theme-button-color,#4f46e5);
+  --primary-h:var(--tg-theme-button-color,#4338ca);
+  --on-primary:var(--tg-theme-button-text-color,#fff);
+}
+:root[data-tg-theme="dark"]{
+  --bg:var(--tg-theme-secondary-bg-color,#0f1424);
+  --card:var(--tg-theme-bg-color,#171e33);
+  --soft:var(--tg-theme-secondary-bg-color,#1c2440);
+  --text:var(--tg-theme-text-color,#e8ecf8);
+  --muted:var(--tg-theme-hint-color,#94a0c0);
+  --line:var(--tg-theme-section-separator-color,#2a3354);
+  --primary:var(--tg-theme-button-color,#818cf8);
+  --primary-h:var(--tg-theme-button-color,#9aa4fa);
+  --on-primary:var(--tg-theme-button-text-color,#0f1424);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ui);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:26px 18px 48px;
+  background:radial-gradient(1100px 480px at 8% -8%,var(--primary-soft),transparent 62%),var(--bg)}
+.container{width:100%;max-width:1160px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+
+/* Верхняя полоса */
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:-.01em}
+.logo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;font:italic 700 1.25rem var(--math);
+  background:linear-gradient(135deg,var(--primary),#a855f7)}
+.brand .sp{flex:1}
+.score{background:var(--card);border:1px solid var(--line);padding:6px 14px;border-radius:999px;font-size:.85rem;font-weight:600;color:var(--muted);box-shadow:var(--shadow)}
+
+/* Задание */
+.hero{display:flex;gap:22px;justify-content:space-between;flex-wrap:wrap;padding:22px 24px}
+.hero-main{flex:1;min-width:300px;display:flex;flex-direction:column;gap:12px}
+.hero-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.topic-badge{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--primary);background:var(--primary-soft);padding:4px 10px;border-radius:999px}
+.hero h1{font-size:1.1rem;font-weight:650}
+.formula-display{font-size:2.1rem;padding:16px 22px;min-height:88px;display:flex;align-items:center;overflow-x:auto;
+  background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.task-description{color:var(--muted);line-height:1.5;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.var-chip{display:inline-flex;align-items:center;padding:1px 10px;border-radius:8px;font-size:1.2rem;background:var(--var-bg);border:1px solid var(--var-line);color:var(--var)}
+.timer-settings{display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:230px;padding:14px 16px;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.timer-settings label{font-size:.8rem;font-weight:600;color:var(--muted)}
+.timer-settings select{padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--text);font-size:.92rem;cursor:pointer}
+
+/* Макет */
+.workspace-grid{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}
+@media (max-width:860px){.workspace-grid{grid-template-columns:1fr}}
+.panel{padding:20px}
+.panel-title{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:14px}
+.pal-group+.pal-group{margin-top:16px}
+.pal-label{font-size:.76rem;font-weight:600;color:var(--muted);margin-bottom:8px}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.palette-item{user-select:none;cursor:grab;transition:transform .15s,box-shadow .15s,border-color .15s}
+.palette-item:hover{transform:translateY(-1px);border-color:var(--primary);box-shadow:0 4px 10px -4px rgba(79,70,229,.35)}
+.palette-item:active{cursor:grabbing}
+.chip{min-width:46px;height:44px;padding:0 13px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--num-bg);border:1.5px solid var(--num-line);border-radius:10px;font:500 1.35rem var(--math)}
+.chip.var{background:var(--var-bg);border-color:var(--var-line);color:var(--var)}
+.chip.op{background:var(--op-bg);border-color:var(--op-line);color:var(--op);font-size:1.5rem}
+.struct-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.struct-item{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 8px 9px;background:var(--st-bg);border:1.5px solid var(--st-line);border-radius:12px}
+.struct-item .m-icon{font-size:1.25rem;min-height:44px;display:flex;align-items:center}
+.struct-item .lbl{font-size:.76rem;font-weight:600;color:var(--muted);text-align:center}
+.hint-box{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted);line-height:1.5}
+.hint-box ul{padding-left:18px;margin-top:6px;display:flex;flex-direction:column;gap:4px}
+kbd{font:600 .78rem var(--ui);padding:1px 6px;border-radius:5px;background:var(--soft);border:1px solid var(--line2)}
+
+/* ===== Отрисовка формул (m-*) ===== */
+.m-row{display:inline-flex;align-items:center;gap:.12em;font-family:var(--math);line-height:1.25;white-space:nowrap}
+.m-var{font-style:italic}
+.m-var sub{font-size:.66em;font-style:normal;vertical-align:-.28em;line-height:0;margin-left:.06em}
+.m-var.hl{color:var(--primary);background:var(--primary-soft);border-radius:.2em;padding:0 .12em}
+.m-n{font-style:normal}
+.m-op{margin:0 .24em;font-style:normal}
+.m-op.m-un{margin:0 .04em 0 0}
+.m-eq{margin:0 .45em}
+.m-fn{font-style:normal;margin:0 .1em 0 .18em}
+.m-frac{display:inline-flex;flex-direction:column;align-items:center;margin:0 .12em}
+.m-top{padding:0 .3em .1em;border-bottom:.075em solid currentColor}
+.m-bot{padding:.1em .3em 0}
+.m-sup{display:inline-flex;align-items:flex-start}
+.m-sup>.m-row:first-child{padding-right:.06em}
+.m-exp{font-size:.66em;margin:.02em 0 0 .04em;line-height:1}
+.m-paren{display:inline-flex;align-items:stretch}
+.m-lp,.m-rp{display:block;width:.4em;min-height:1.2em;border:0 solid currentColor;align-self:stretch;flex:none}
+.m-lp{border-left-width:.08em;border-radius:100% 0 0 100%/50% 0 0 50%;margin-right:.08em}
+.m-rp{border-right-width:.08em;border-radius:0 100% 100% 0/0 50% 50% 0;margin-left:.08em}
+.m-root{display:inline-flex;align-items:stretch;margin:0 .08em}
+.m-idx{font-size:.6em;align-self:flex-start;margin-right:-.55em;margin-top:.15em;position:relative;z-index:1}
+.m-rad-sign{flex:none;width:.8em;align-self:stretch;min-height:1.1em;overflow:visible}
+.m-rad{display:inline-flex;align-items:center;border-top:.075em solid currentColor;padding:.06em .2em 0 .1em}
+.ph{display:inline-block;width:.62em;height:.62em;border:1.5px dashed currentColor;border-radius:3px;opacity:.5}
+
+/* ===== Рабочая область ===== */
+.equation-row{display:flex;align-items:center;gap:16px;min-height:190px;padding:16px;background:var(--soft);border:1px solid var(--line);border-radius:12px;overflow-x:auto;font-family:var(--math)}
+.target-var{font-size:1.9rem;white-space:nowrap}
+.selection-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:.84rem;color:var(--muted)}
+.selection-bar .sp{flex:1}
+.btn-ghost{padding:7px 12px;font:600 .84rem var(--ui);border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--text);cursor:pointer;transition:.15s}
+.btn-ghost:hover:not(:disabled){border-color:var(--primary);color:var(--primary)}
+.btn-ghost:disabled{opacity:.4;cursor:not-allowed}
+
+.drop-zone{position:relative;display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:64px;min-height:46px;padding:6px;
+  background:var(--soft);border:1.5px dashed var(--line2);border-radius:10px;transition:background .15s,border-color .15s}
+.drop-zone:empty{justify-content:center}
+.drop-zone:empty::after{content:attr(data-ph);font:.74rem var(--ui);color:var(--muted);pointer-events:none;padding:0 4px;white-space:nowrap}
+.drop-zone:not(:empty){border-color:transparent;background:transparent}
+.is-dragging .drop-zone:not(:empty){border-color:var(--line2)}
+#main-drop-zone,#main-drop-zone:not(:empty){flex:1;min-height:128px;padding:14px;gap:8px;border:1.5px dashed var(--line2);background:var(--card);font-size:1.05rem}
+#main-drop-zone:empty::after{font-size:.9rem}
+.drop-zone.drag-over,.is-dragging .drop-zone.drag-over{background:var(--primary-soft)!important;border:1.5px solid var(--primary)!important}
+.dragging-source{opacity:.4}
+.drop-zone.active,#main-drop-zone.active,#main-drop-zone.active:not(:empty){border:1.5px solid var(--primary)!important;box-shadow:0 0 0 3px var(--primary-soft)}
+.square-target{outline:2.5px dashed var(--primary);outline-offset:3px;background:var(--primary-soft)!important;border-radius:10px}
+
+.node{position:relative;cursor:grab}
+.node:active{cursor:grabbing}
+.node.selected{outline:2.5px solid var(--primary);outline-offset:2px}
+.remove-btn{position:absolute;top:-9px;right:-9px;width:19px;height:19px;padding:0;border-radius:50%;border:2px solid var(--card);
+  background:var(--danger);color:#fff;font:700 12px/1 var(--ui);cursor:pointer;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .12s;z-index:5}
+.node:hover:not(:has(.node:hover))>.remove-btn,.node.selected>.remove-btn{opacity:1;pointer-events:auto}
+
+.token-card{display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:40px;padding:4px 11px;font:500 1.3rem var(--math);
+  background:var(--num-bg);border:1.5px solid var(--num-line);border-radius:10px;user-select:none;transition:transform .12s,box-shadow .12s}
+.token-card:hover{transform:translateY(-1px);box-shadow:0 3px 8px -3px rgba(0,0,0,.25)}
+.token-card[data-type="var"]{background:var(--var-bg);border-color:var(--var-line);color:var(--var)}
+.token-card[data-type="op"]{background:var(--op-bg);border-color:var(--op-line);color:var(--op);font-size:1.4rem}
+
+.struct{display:inline-flex;align-items:center;gap:6px;margin:2px;padding:8px 10px;background:var(--st-bg);border:1.5px solid var(--st-line);border-radius:14px}
+.fraction-box{flex-direction:column;align-items:stretch;gap:0}
+.fraction-slot{justify-content:center;min-width:92px}
+.fraction-bar{height:2px;margin:3px 4px;background:var(--text);border-radius:1px}
+.parens-box,.func-box{gap:4px}
+.parens-box>.m-lp,.parens-box>.m-rp,.func-box>.m-lp,.func-box>.m-rp{width:14px;min-height:56px;border-color:var(--text)}
+.parens-box>.m-lp,.func-box>.m-lp{border-left-width:2px}.parens-box>.m-rp,.func-box>.m-rp{border-right-width:2px}
+.func-name{font:500 1.25rem var(--math);margin-right:2px;user-select:none}
+.power-box{align-items:flex-start}
+.exp-slot{min-width:48px;min-height:36px;margin-top:-4px}
+.root-box{align-items:stretch;gap:0}
+.rad-sign{flex:none;width:24px;color:var(--text)}
+.rad-sign svg{display:block;width:100%;height:100%;min-height:50px}
+.radicand-slot::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--text);border-radius:1px}
+.index-slot{align-self:flex-start;min-width:36px;min-height:32px;margin:-4px -8px 0 0;position:relative;z-index:1}
+.exp-slot .token-card,.index-slot .token-card{min-height:28px;min-width:28px;padding:2px 8px;font-size:1.05rem}
+
+.actions-bar{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{padding:11px 22px;border-radius:10px;font:600 .95rem var(--ui);cursor:pointer;border:none;transition:background-color .15s,transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-primary:hover{background:var(--primary-h)}
+.btn-secondary{background:var(--soft);color:var(--text);border:1px solid var(--line2)}
+.btn-secondary:hover{border-color:var(--primary);color:var(--primary)}
+
+/* Результат */
+.result-box{display:none;padding:20px 24px;border-radius:16px;border:1.5px solid transparent;animation:fadeIn .2s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.result-box.success{display:block;background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-text)}
+.result-box.error{display:block;background:var(--err-bg);border-color:var(--err-line);color:var(--err-text)}
+.result-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.result-title{font-size:1.2rem;font-weight:700}
+.next-timer-pill{background:var(--card);color:var(--ok-text);padding:4px 12px;border-radius:999px;font-size:.82rem;font-weight:600}
+.timer-bar{height:4px;border-radius:2px;background:rgba(127,127,127,.2);overflow:hidden;margin:2px 0 12px}
+.timer-bar span{display:block;height:100%;background:var(--ok-line);transform-origin:left;animation:shrink linear forwards}
+@keyframes shrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.calc-note{margin:4px 0 10px;font-size:.92rem;font-weight:600}
+.formula-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.fl-label{font-size:.78rem;font-weight:600;opacity:.8;min-width:110px}
+.fl-math{font-size:1.5rem;background:var(--card);color:var(--text);padding:8px 16px;border-radius:10px;overflow-x:auto;max-width:100%}
+.table-wrapper{overflow-x:auto;background:var(--card);color:var(--text);border-radius:10px;border:1px solid var(--line);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:9px 14px;text-align:center;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-weight:600;color:var(--muted)}
+th .m-row{font-size:1.05rem}
+tr:last-child td{border-bottom:none}
+.val-match{color:#15a050;font-weight:700}.val-mismatch{color:var(--danger);font-weight:700}
+
+/* ===== Касание и мобильная вёрстка ===== */
+button,.palette-item,.node,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.palette-item,.node,.chip{-webkit-touch-callout:none;user-select:none}
+.pal-tabs,.lbl-m,.result-close{display:none}
+@media (hover:none){
+  .node:hover:not(:has(.node:hover))>.remove-btn{opacity:0;pointer-events:none}
+  .node.selected>.remove-btn{opacity:1;pointer-events:auto}
+  .palette-item:hover,.token-card:hover{transform:none;box-shadow:none}
+}
+@media (pointer:coarse){
+  .remove-btn{width:26px;height:26px;top:-12px;right:-12px;font-size:16px}
+}
+
+@media (max-width:760px), (max-height:520px) and (pointer:coarse){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{display:block;padding:0;min-height:0}
+  .container{height:100vh;height:100dvh;gap:8px;max-width:none;
+    padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+  .card{border-radius:12px}
+  .brand{flex:none;gap:8px}
+  .logo{width:28px;height:28px;border-radius:8px;font-size:1rem}
+  .brand-t{flex:1;min-width:0;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand .sp{display:none}
+  .score{flex:none;font-size:.74rem;padding:4px 10px}
+  .lbl-d{display:none}.lbl-m{display:inline}
+
+  .hero{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center;padding:10px 12px;flex:none}
+  .hero-main{display:contents}
+  .hero-top{grid-column:1/-1;flex-wrap:nowrap;gap:8px;min-width:0}
+  .topic-badge{flex:none;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.62rem;padding:3px 8px}
+  .hero h1{font-size:.92rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .formula-display{grid-column:1/-1;font-size:clamp(1.15rem,5.8vw,1.7rem);padding:8px 12px;min-height:0}
+  .task-description{font-size:.85rem;gap:6px;flex-wrap:nowrap;white-space:nowrap}.d-tail,.d-mid{display:none}
+  .var-chip{font-size:1rem;padding:0 8px}
+  .timer-settings{flex-direction:row;align-items:center;gap:6px;min-width:0;padding:0;background:none;border:none}
+  .timer-settings label{font-size:.7rem;white-space:nowrap}
+  .timer-settings select{font-size:16px;padding:4px 6px;border-radius:8px}
+
+  .workspace-grid{display:flex;flex-direction:column;align-items:stretch;flex:1;min-height:0;gap:8px}
+  .workspace-grid>*,.equation-row>*,.hero>*{min-width:0}
+  .equation-row{max-width:100%}
+  #main-drop-zone{flex:1 1 0}
+  .workspace-grid>.panel{padding:10px}
+  .workspace-panel{order:1;flex:1;min-height:0;display:flex;flex-direction:column}
+  .palette-panel{order:2;flex:none}
+  .panel-title,.hint-box,.pal-label{display:none}
+
+  .selection-bar{flex:none;flex-wrap:nowrap;gap:6px;margin-bottom:8px}
+  .selection-bar .sp{display:none}
+  #sel-info{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.76rem}
+  .btn-ghost{padding:8px 10px;font-size:.8rem;white-space:nowrap}
+  .equation-row{flex:1;min-height:0;padding:8px;gap:8px}
+  .target-var{font-size:1.35rem}
+  #main-drop-zone,#main-drop-zone:not(:empty){align-self:stretch;min-height:0;padding:8px;gap:6px;align-content:flex-start;overflow:auto}
+  .struct .slot{flex-wrap:nowrap}
+  .token-card{min-width:34px;min-height:38px;font-size:1.2rem;padding:3px 9px}
+  .actions-bar{flex:none;margin-top:8px;gap:6px;flex-wrap:nowrap}
+  .btn{flex:1;padding:11px 6px;font-size:.84rem;white-space:nowrap}
+  .btn-primary{flex:1.3}
+
+  .pal-tabs{display:flex;gap:6px;margin-bottom:8px}
+  .pal-tab{flex:1;padding:8px 4px;font:600 .78rem var(--ui);border-radius:8px;border:1px solid var(--line2);background:var(--soft);color:var(--muted)}
+  .pal-tab.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+  .pal-tab[hidden]{display:none}
+  .pal-body{min-height:100px;max-height:132px;overflow-y:auto}
+  .pal-group:not(.show){display:none}
+  .pal-group+.pal-group{margin-top:8px}
+  .chip-row{gap:6px}
+  .chip{min-width:42px;height:44px;padding:0 10px;font-size:1.25rem}
+  .struct-grid{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .struct-item{flex:none;min-width:92px;padding:6px 8px;gap:4px}
+  .struct-item .m-icon{min-height:40px;font-size:1.1rem}
+
+  .result-box.success,.result-box.error{position:fixed;z-index:50;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));
+    max-height:72vh;max-height:72dvh;overflow:auto;padding:14px;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+  .result-header{flex-wrap:nowrap}
+  .result-title{font-size:1.05rem;white-space:nowrap}
+  .next-timer-pill{font-size:.76rem;white-space:nowrap}
+  .result-close{display:grid;place-items:center;width:32px;height:32px;margin-left:auto;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer}
+  .fl-label{min-width:0;width:100%}
+  .fl-math{font-size:1.15rem;padding:6px 10px}
+  th,td{padding:6px 8px;font-size:.8rem}
+}
+
+@media (max-width:380px), (max-height:700px) and (max-width:760px){
+  .chip{min-width:38px;height:42px;padding:0 8px;font-size:1.15rem}
+  .chip-row{gap:5px}
+  .pal-body{min-height:92px}
+  .pal-tabs{margin-bottom:6px}.pal-tab{padding:6px 4px}
+  .container,.workspace-grid{gap:6px}
+  .hero{padding:8px 12px;gap:4px 8px}
+  .workspace-grid>.panel{padding:8px}
+  .selection-bar{margin-bottom:6px}.actions-bar{margin-top:6px}
+  .btn{padding:9px 6px}
+}
+
+/* Телефон в альбомной ориентации: палитра справа */
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  .container{gap:6px}
+  .brand{position:absolute;z-index:5;top:calc(8px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right))}
+  .logo,.brand-t{display:none}
+  .hero-top{padding-right:120px}
+  .hero{grid-template-columns:1fr auto auto}
+  .formula-display{grid-column:1/2}
+  .task-description{grid-column:2}
+  .timer-settings{grid-column:3}
+  .workspace-grid{flex-direction:row}
+  .workspace-panel{flex:1.5}
+  .palette-panel{order:2;flex:1;min-width:0;display:flex;flex-direction:column}
+  .pal-body{flex:1;max-height:none}
+  .formula-display{font-size:1.25rem;padding:4px 10px}
+  .hero{padding:6px 10px;gap:4px 8px}
+  .struct-grid{flex-wrap:wrap;overflow-x:visible}
+  .result-box.success,.result-box.error{left:auto;width:min(560px,100% - 16px);max-height:80dvh}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="brand">
+    <span class="logo">ƒ</span><span class="brand-t">Тренажёр преобразования формул</span>
+    <span class="sp"></span>
+    <span id="solved-counter" class="score">Решено верно: 0</span>
+  </div>
+
+  <header class="card hero">
+    <div class="hero-main">
+      <div class="hero-top"><span id="topic-badge" class="topic-badge">Загрузка…</span><h1 id="task-title"></h1></div>
+      <div id="formula-display" class="formula-display"></div>
+      <p id="task-description" class="task-description"></p>
+    </div>
+    <div class="timer-settings">
+      <label for="next-delay-select"><span class="lbl-d">Следующая формула через:</span><span class="lbl-m">Далее через:</span></label>
+      <select id="next-delay-select">
+        <option value="0">Сразу</option>
+        <option value="2">2 секунды</option>
+        <option value="3" selected>3 секунды</option>
+        <option value="5">5 секунд</option>
+        <option value="8">8 секунд</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="workspace-grid">
+    <section id="palette-panel" class="card panel palette-panel">
+      <div class="panel-title">Палитра</div>
+      <div class="pal-tabs">
+        <button type="button" class="pal-tab" data-tab="main">Основное</button>
+        <button type="button" class="pal-tab" data-tab="struct">Конструкции</button>
+        <button type="button" class="pal-tab" id="tab-func" data-tab="func" hidden>Функции</button>
+      </div>
+      <div class="pal-body">
+      <div class="pal-group" data-tab="main"><div class="pal-label">Переменные</div><div id="var-list" class="chip-row"></div></div>
+      <div class="pal-group" data-tab="main"><div class="pal-label">Числа и знаки</div>
+        <div class="chip-row">
+          <div class="palette-item chip" draggable="true" data-kind="num" data-value="1">1</div>
+          <div class="palette-item chip" draggable="true" data-kind="num" data-value="2">2</div>
+          <div class="palette-item chip" draggable="true" data-kind="num" data-value="3">3</div>
+          <div class="palette-item chip op" draggable="true" data-kind="op" data-value="*">·</div>
+          <div class="palette-item chip op" draggable="true" data-kind="op" data-value="+">+</div>
+          <div class="palette-item chip op" draggable="true" data-kind="op" data-value="-">−</div>
+          <div class="palette-item chip op" draggable="true" data-kind="op" data-value="/">÷</div>
+        </div>
+      </div>
+      <div class="pal-group" data-tab="struct"><div class="pal-label">Конструкции</div><div id="struct-list" class="struct-grid"></div></div>
+      <div id="func-group" class="pal-group" data-tab="func" hidden><div class="pal-label">Функции (углы в радианах)</div><div id="func-list" class="struct-grid"></div></div>
+      </div>
+      <div class="hint-box">
+        <strong>Подсказки</strong>
+        <ul>
+          <li>Клик по элементу выделяет его, <kbd>Shift</kbd> — выделить диапазон. Затем «Взять в скобки» или клавиша <kbd>(</kbd>.</li>
+          <li><b>Квадрат</b>: перетащите карточку прямо на переменную, число или скобки — они сразу возведутся в квадрат.</li>
+          <li>Удалить: наведите и нажмите ×, либо выделите и нажмите <kbd>Delete</kbd>.</li>
+          <li>Карточки можно не перетаскивать, а просто кликать: они добавляются в подсвеченную рамкой ячейку. Другую ячейку выбирают кликом по её пустому месту. «Квадрат» по клику применяется к выделенному или последнему элементу.</li>
+          <li>Соседние элементы перемножаются и без знака <b>·</b>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card panel workspace-panel">
+      <div class="panel-title">Рабочая область</div>
+      <div class="selection-bar">
+        <span id="sel-info">Кликайте по элементам, чтобы выделить</span><span class="sp"></span>
+        <button id="wrap-btn" class="btn-ghost" disabled>( ) <span class="lbl-d">Взять в скобки</span><span class="lbl-m">Скобки</span></button>
+        <button id="unwrap-btn" class="btn-ghost" disabled><span class="lbl-d">Снять скобки</span><span class="lbl-m">Снять</span></button>
+        <button id="del-btn" class="btn-ghost" disabled>🗑 <span class="lbl-d">Удалить</span></button>
+      </div>
+      <div class="equation-row">
+        <span id="target-var-label" class="target-var"></span>
+        <div id="main-drop-zone" class="drop-zone" data-ph="Перетащите сюда карточки из палитры"></div>
+      </div>
+      <div class="actions-bar">
+        <button id="check-btn" class="btn btn-primary">Проверить</button>
+        <button id="clear-btn" class="btn btn-secondary"><span class="lbl-d">Очистить поле</span><span class="lbl-m">Очистить</span></button>
+        <button id="skip-btn" class="btn btn-secondary"><span class="lbl-d">Другая формула</span><span class="lbl-m">Другая</span></button>
+      </div>
+    </section>
+  </div>
+
+  <div id="result-box" class="result-box"></div>
+</div>
+
+<script>
+const FORMULAS_DATA = [
+    {
+      "id": "kin_avg_speed",
+      "topic": "Кинематика",
+      "name": "Средняя скорость",
+      "source_formula": "v = S / t",
+      "variables": ["v", "S", "t"],
+      "test_ranges": { "v": { "min": 1, "max": 50 }, "S": { "min": 10, "max": 500 }, "t": { "min": 1, "max": 60 } },
+      "solved_for": {
+        "v": { "display": "S / t", "js_expr": "( (S) / (t) )" },
+        "S": { "display": "v * t", "js_expr": "(v * t)" },
+        "t": { "display": "S / v", "js_expr": "( (S) / (v) )" }
+      }
+    },
+    {
+      "id": "kin_coord_uniform",
+      "topic": "Кинематика",
+      "name": "Уравнение координаты (равномерное)",
+      "source_formula": "x = x_0 + v * t",
+      "variables": ["x", "x_0", "v", "t"],
+      "test_ranges": { "x": { "min": -100, "max": 200 }, "x_0": { "min": -50, "max": 100 }, "v": { "min": 1, "max": 30 }, "t": { "min": 0.5, "max": 20 } },
+      "solved_for": {
+        "x": { "display": "x_0 + v * t", "js_expr": "(x_0 + (v * t))" },
+        "x_0": { "display": "x - v * t", "js_expr": "(x - (v * t))" },
+        "v": { "display": "(x - x_0) / t", "js_expr": "( ((x) - (x_0)) / (t) )" },
+        "t": { "display": "(x - x_0) / v", "js_expr": "( ((x) - (x_0)) / (v) )" }
+      }
+    },
+    {
+      "id": "kin_coord_accel",
+      "topic": "Кинематика",
+      "name": "Уравнение координаты (равноускоренное)",
+      "source_formula": "x = x_0 + v_0 * t + (a * t^2) / 2",
+      "variables": ["x", "x_0", "v_0", "t", "a"],
+      "test_ranges": { "x": { "min": -50, "max": 300 }, "x_0": { "min": -20, "max": 50 }, "v_0": { "min": 0, "max": 20 }, "t": { "min": 1, "max": 15 }, "a": { "min": 0.5, "max": 10 } },
+      "solved_for": {
+        "x": { "display": "x_0 + v_0 * t + (a * t^2) / 2", "js_expr": "(x_0 + (v_0 * t) + ( ((a) * ((t) ** 2)) / (2) ))" },
+        "x_0": { "display": "x - v_0 * t - (a * t^2) / 2", "js_expr": "(x - (v_0 * t) - ( ((a) * ((t) ** 2)) / (2) ))" },
+        "v_0": { "display": "(x - x_0 - (a * t^2) / 2) / t", "js_expr": "( ((x) - (x_0) - ( ((a) * ((t) ** 2)) / (2) )) / (t) )" },
+        "a": { "display": "(2 * (x - x_0 - v_0 * t)) / t^2", "js_expr": "( (2 * ((x) - (x_0) - (v_0 * t))) / ((t) ** 2) )" }
+      }
+    },
+    {
+      "id": "kin_disp_accel",
+      "topic": "Кинематика",
+      "name": "Перемещение (равноускоренное)",
+      "source_formula": "S = v_0 * t + (a * t^2) / 2",
+      "variables": ["S", "v_0", "t", "a"],
+      "test_ranges": { "S": { "min": 10, "max": 300 }, "v_0": { "min": 0, "max": 25 }, "t": { "min": 1, "max": 15 }, "a": { "min": 0.5, "max": 12 } },
+      "solved_for": {
+        "S": { "display": "v_0 * t + (a * t^2) / 2", "js_expr": "((v_0 * t) + ( ((a) * ((t) ** 2)) / (2) ))" },
+        "v_0": { "display": "(S - (a * t^2) / 2) / t", "js_expr": "( ((S) - ( ((a) * ((t) ** 2)) / (2) )) / (t) )" },
+        "a": { "display": "(2 * (S - v_0 * t)) / t^2", "js_expr": "( (2 * ((S) - (v_0 * t))) / ((t) ** 2) )" }
+      }
+    },
+    {
+      "id": "kin_vel_accel",
+      "topic": "Кинематика",
+      "name": "Скорость (равноускоренное)",
+      "source_formula": "v = v_0 + a * t",
+      "variables": ["v", "v_0", "a", "t"],
+      "test_ranges": { "v": { "min": 5, "max": 80 }, "v_0": { "min": 0, "max": 30 }, "a": { "min": 0.5, "max": 15 }, "t": { "min": 1, "max": 20 } },
+      "solved_for": {
+        "v": { "display": "v_0 + a * t", "js_expr": "(v_0 + (a * t))" },
+        "v_0": { "display": "v - a * t", "js_expr": "(v - (a * t))" },
+        "a": { "display": "(v - v_0) / t", "js_expr": "( ((v) - (v_0)) / (t) )" },
+        "t": { "display": "(v - v_0) / a", "js_expr": "( ((v) - (v_0)) / (a) )" }
+      }
+    },
+    {
+      "id": "kin_disp_no_time",
+      "topic": "Кинематика",
+      "name": "Перемещение без времени",
+      "source_formula": "S = (v^2 - v_0^2) / (2 * a)",
+      "variables": ["S", "v", "v_0", "a"],
+      "test_ranges": { "S": { "min": 5, "max": 300 }, "v": { "min": 15, "max": 60 }, "v_0": { "min": 1, "max": 12 }, "a": { "min": 1, "max": 15 } },
+      "solved_for": {
+        "S": { "display": "(v^2 - v_0^2) / (2 * a)", "js_expr": "( (((v) ** 2) - ((v_0) ** 2)) / (2 * a) )" },
+        "a": { "display": "(v^2 - v_0^2) / (2 * S)", "js_expr": "( (((v) ** 2) - ((v_0) ** 2)) / (2 * S) )" },
+        "v": { "display": "sqrt(v_0^2 + 2 * a * S)", "js_expr": "Math.sqrt(((v_0) ** 2) + (2 * a * S))" },
+        "v_0": { "display": "sqrt(v^2 - 2 * a * S)", "js_expr": "Math.sqrt(((v) ** 2) - (2 * a * S))" }
+      }
+    },
+    {
+      "id": "kin_circle_speed",
+      "topic": "Кинематика",
+      "name": "Скорость по окружности",
+      "source_formula": "v = (2 * π * R) / T",
+      "variables": ["v", "pi", "R", "T"],
+      "test_ranges": { "v": { "min": 1, "max": 50 }, "pi": { "min": 3.14159, "max": 3.14159 }, "R": { "min": 0.5, "max": 100 }, "T": { "min": 0.5, "max": 60 } },
+      "solved_for": {
+        "v": { "display": "(2 * π * R) / T", "js_expr": "( (2 * Math.PI * R) / (T) )" },
+        "R": { "display": "(v * T) / (2 * π)", "js_expr": "( (v * T) / (2 * Math.PI) )" },
+        "T": { "display": "(2 * π * R) / v", "js_expr": "( (2 * Math.PI * R) / (v) )" }
+      }
+    },
+    {
+      "id": "kin_centripetal_accel",
+      "topic": "Кинематика",
+      "name": "Центростремительное ускорение",
+      "source_formula": "a_ц = v^2 / R",
+      "variables": ["a_c", "v", "R"],
+      "test_ranges": { "a_c": { "min": 1, "max": 100 }, "v": { "min": 1, "max": 40 }, "R": { "min": 0.5, "max": 100 } },
+      "solved_for": {
+        "a_c": { "display": "v^2 / R", "js_expr": "( ((v) ** 2) / (R) )" },
+        "v": { "display": "sqrt(a_ц * R)", "js_expr": "Math.sqrt(a_c * R)" },
+        "R": { "display": "v^2 / a_ц", "js_expr": "( ((v) ** 2) / (a_c) )" }
+      }
+    },
+    {
+      "id": "kin_period_freq",
+      "topic": "Кинематика",
+      "name": "Связь периода и частоты",
+      "source_formula": "T = 1 / ν",
+      "variables": ["T", "nu"],
+      "test_ranges": { "T": { "min": 0.05, "max": 10 }, "nu": { "min": 0.1, "max": 100 } },
+      "solved_for": {
+        "T": { "display": "1 / ν", "js_expr": "( (1) / (nu) )" },
+        "nu": { "display": "1 / T", "js_expr": "( (1) / (T) )" }
+      }
+    },
+    {
+      "id": "dyn_density",
+      "topic": "Динамика",
+      "name": "Плотность",
+      "source_formula": "ρ = m / V",
+      "variables": ["rho", "m", "V"],
+      "test_ranges": { "rho": { "min": 1, "max": 20000 }, "m": { "min": 0.1, "max": 500 }, "V": { "min": 0.01, "max": 50 } },
+      "solved_for": {
+        "rho": { "display": "m / V", "js_expr": "( (m) / (V) )" },
+        "m": { "display": "ρ * V", "js_expr": "(rho * V)" },
+        "V": { "display": "m / ρ", "js_expr": "( (m) / (rho) )" }
+      }
+    },
+    {
+      "id": "dyn_newton_2",
+      "topic": "Динамика",
+      "name": "Второй закон Ньютона",
+      "source_formula": "F = m * a",
+      "variables": ["F", "m", "a"],
+      "test_ranges": { "F": { "min": 10, "max": 100 }, "m": { "min": 1, "max": 10 }, "a": { "min": 1, "max": 20 } },
+      "solved_for": {
+        "F": { "display": "m * a", "js_expr": "(m * a)" },
+        "m": { "display": "F / a", "js_expr": "( (F) / (a) )" },
+        "a": { "display": "F / m", "js_expr": "( (F) / (m) )" }
+      }
+    },
+    {
+      "id": "dyn_friction",
+      "topic": "Динамика",
+      "name": "Сила трения",
+      "source_formula": "F_тр = μ * N",
+      "variables": ["F_tr", "mu", "N"],
+      "test_ranges": { "F_tr": { "min": 1, "max": 500 }, "mu": { "min": 0.05, "max": 1.2 }, "N": { "min": 10, "max": 1000 } },
+      "solved_for": {
+        "F_tr": { "display": "μ * N", "js_expr": "(mu * N)" },
+        "mu": { "display": "F_тр / N", "js_expr": "( (F_tr) / (N) )" },
+        "N": { "display": "F_тр / μ", "js_expr": "( (F_tr) / (mu) )" }
+      }
+    },
+    {
+      "id": "dyn_hooke",
+      "topic": "Динамика",
+      "name": "Закон Гука",
+      "source_formula": "F_упр = k * Δl",
+      "variables": ["F_upr", "k", "Delta_l"],
+      "test_ranges": { "F_upr": { "min": 1, "max": 500 }, "k": { "min": 10, "max": 2000 }, "Delta_l": { "min": 0.01, "max": 2 } },
+      "solved_for": {
+        "F_upr": { "display": "k * Δl", "js_expr": "(k * Delta_l)" },
+        "k": { "display": "F_упр / Δl", "js_expr": "( (F_upr) / (Delta_l) )" },
+        "Delta_l": { "display": "F_упр / k", "js_expr": "( (F_upr) / (k) )" }
+      }
+    },
+    {
+      "id": "dyn_gravitation",
+      "topic": "Динамика",
+      "name": "Закон всемирного тяготения",
+      "source_formula": "F = G * (m_1 * m_2) / R^2",
+      "variables": ["F", "G", "m_1", "m_2", "R"],
+      "test_ranges": { "F": { "min": 1e-8, "max": 100 }, "G": { "min": 6.6743e-11, "max": 6.6743e-11 }, "m_1": { "min": 100, "max": 1e6 }, "m_2": { "min": 100, "max": 1e6 }, "R": { "min": 1, "max": 1000 } },
+      "solved_for": {
+        "F": { "display": "G * (m_1 * m_2) / R^2", "js_expr": "( (G * (m_1 * m_2)) / ((R) ** 2) )" },
+        "G": { "display": "(F * R^2) / (m_1 * m_2)", "js_expr": "( (F * ((R) ** 2)) / (m_1 * m_2) )" },
+        "m_1": { "display": "(F * R^2) / (G * m_2)", "js_expr": "( (F * ((R) ** 2)) / (G * m_2) )" },
+        "m_2": { "display": "(F * R^2) / (G * m_1)", "js_expr": "( (F * ((R) ** 2)) / (G * m_1) )" },
+        "R": { "display": "sqrt((G * m_1 * m_2) / F)", "js_expr": "Math.sqrt((G * m_1 * m_2) / F)" }
+      }
+    },
+    {
+      "id": "dyn_gravity_force",
+      "topic": "Динамика",
+      "name": "Сила тяжести",
+      "source_formula": "F_тяж = m * g",
+      "variables": ["F_tyazh", "m", "g"],
+      "test_ranges": { "F_tyazh": { "min": 1, "max": 1000 }, "m": { "min": 0.1, "max": 100 }, "g": { "min": 1.62, "max": 24.79 } },
+      "solved_for": {
+        "F_tyazh": { "display": "m * g", "js_expr": "(m * g)" },
+        "m": { "display": "F_тяж / g", "js_expr": "( (F_tyazh) / (g) )" },
+        "g": { "display": "F_тяж / m", "js_expr": "( (F_tyazh) / (m) )" }
+      }
+    },
+    {
+      "id": "dyn_pressure",
+      "topic": "Динамика",
+      "name": "Давление твердого тела",
+      "source_formula": "p = F / S",
+      "variables": ["p", "F", "S"],
+      "test_ranges": { "p": { "min": 10, "max": 100000 }, "F": { "min": 1, "max": 1000 }, "S": { "min": 0.01, "max": 10 } },
+      "solved_for": {
+        "p": { "display": "F / S", "js_expr": "( (F) / (S) )" },
+        "F": { "display": "p * S", "js_expr": "(p * S)" },
+        "S": { "display": "F / p", "js_expr": "( (F) / (p) )" }
+      }
+    },
+    {
+      "id": "dyn_momentum",
+      "topic": "Динамика",
+      "name": "Импульс тела",
+      "source_formula": "p = m * v",
+      "variables": ["p", "m", "v"],
+      "test_ranges": { "p": { "min": 1, "max": 1000 }, "m": { "min": 0.1, "max": 100 }, "v": { "min": 0.1, "max": 50 } },
+      "solved_for": {
+        "p": { "display": "m * v", "js_expr": "(m * v)" },
+        "m": { "display": "p / v", "js_expr": "( (p) / (v) )" },
+        "v": { "display": "p / m", "js_expr": "( (p) / (m) )" }
+      }
+    },
+    {
+      "id": "work_mech",
+      "topic": "Работа, мощность, энергия",
+      "name": "Механическая работа",
+      "source_formula": "A = F * S * cos(α)",
+      "variables": ["A", "F", "S", "alpha"],
+      "test_ranges": { "A": { "min": 1, "max": 1000 }, "F": { "min": 1, "max": 200 }, "S": { "min": 0.5, "max": 100 }, "alpha": { "min": 0, "max": 1.2 } },
+      "solved_for": {
+        "A": { "display": "F * S * cos(α)", "js_expr": "(F * S * Math.cos(alpha))" },
+        "F": { "display": "A / (S * cos(α))", "js_expr": "( (A) / (S * Math.cos(alpha)) )" },
+        "S": { "display": "A / (F * cos(α))", "js_expr": "( (A) / (F * Math.cos(alpha)) )" }
+      }
+    },
+    {
+      "id": "work_power",
+      "topic": "Работа, мощность, энергия",
+      "name": "Мощность",
+      "source_formula": "N = A / t",
+      "variables": ["N", "A", "t"],
+      "test_ranges": { "N": { "min": 1, "max": 5000 }, "A": { "min": 10, "max": 10000 }, "t": { "min": 0.5, "max": 120 } },
+      "solved_for": {
+        "N": { "display": "A / t", "js_expr": "( (A) / (t) )" },
+        "A": { "display": "N * t", "js_expr": "(N * t)" },
+        "t": { "display": "A / N", "js_expr": "( (A) / (N) )" }
+      }
+    },
+    {
+      "id": "work_kinetic",
+      "topic": "Работа, мощность, энергия",
+      "name": "Кинетическая энергия",
+      "source_formula": "E_k = (m * v^2) / 2",
+      "variables": ["E_k", "m", "v"],
+      "test_ranges": { "E_k": { "min": 1, "max": 5000 }, "m": { "min": 0.5, "max": 100 }, "v": { "min": 1, "max": 50 } },
+      "solved_for": {
+        "E_k": { "display": "(m * v^2) / 2", "js_expr": "( (m * ((v) ** 2)) / (2) )" },
+        "m": { "display": "(2 * E_k) / v^2", "js_expr": "( (2 * E_k) / ((v) ** 2) )" },
+        "v": { "display": "sqrt((2 * E_k) / m)", "js_expr": "Math.sqrt((2 * E_k) / m)" }
+      }
+    },
+    {
+      "id": "work_potential",
+      "topic": "Работа, мощность, энергия",
+      "name": "Потенциальная энергия",
+      "source_formula": "E_p = m * g * h",
+      "variables": ["E_p", "m", "g", "h"],
+      "test_ranges": { "E_p": { "min": 1, "max": 5000 }, "m": { "min": 0.5, "max": 100 }, "g": { "min": 1.62, "max": 24.79 }, "h": { "min": 0.1, "max": 100 } },
+      "solved_for": {
+        "E_p": { "display": "m * g * h", "js_expr": "(m * g * h)" },
+        "m": { "display": "E_p / (g * h)", "js_expr": "( (E_p) / (g * h) )" },
+        "g": { "display": "E_p / (m * h)", "js_expr": "( (E_p) / (m * h) )" },
+        "h": { "display": "E_p / (m * g)", "js_expr": "( (E_p) / (m * g) )" }
+      }
+    },
+    {
+      "id": "work_torque",
+      "topic": "Работа, мощность, энергия",
+      "name": "Момент силы",
+      "source_formula": "M = F * l",
+      "variables": ["M", "F", "l"],
+      "test_ranges": { "M": { "min": 1, "max": 1000 }, "F": { "min": 1, "max": 200 }, "l": { "min": 0.05, "max": 10 } },
+      "solved_for": {
+        "M": { "display": "F * l", "js_expr": "(F * l)" },
+        "F": { "display": "M / l", "js_expr": "( (M) / (l) )" },
+        "l": { "display": "M / F", "js_expr": "( (M) / (F) )" }
+      }
+    },
+    {
+      "id": "work_efficiency",
+      "topic": "Работа, мощность, энергия",
+      "name": "КПД механизма",
+      "source_formula": "η = A_полезн / A_затрач",
+      "variables": ["eta", "A_polezn", "A_zatrach"],
+      "test_ranges": { "eta": { "min": 0.05, "max": 0.99 }, "A_polezn": { "min": 10, "max": 5000 }, "A_zatrach": { "min": 20, "max": 10000 } },
+      "solved_for": {
+        "eta": { "display": "A_полезн / A_затрач", "js_expr": "( (A_polezn) / (A_zatrach) )" },
+        "A_polezn": { "display": "η * A_затрач", "js_expr": "(eta * A_zatrach)" },
+        "A_zatrach": { "display": "A_полезн / η", "js_expr": "( (A_polezn) / (eta) )" }
+      }
+    },
+    {
+      "id": "hydro_pressure",
+      "topic": "Гидростатика и колебания",
+      "name": "Гидростатическое давление",
+      "source_formula": "p = ρ * g * h",
+      "variables": ["p", "rho", "g", "h"],
+      "test_ranges": { "p": { "min": 100, "max": 100000 }, "rho": { "min": 700, "max": 13600 }, "g": { "min": 1.62, "max": 24.79 }, "h": { "min": 0.05, "max": 50 } },
+      "solved_for": {
+        "p": { "display": "ρ * g * h", "js_expr": "(rho * g * h)" },
+        "rho": { "display": "p / (g * h)", "js_expr": "( (p) / (g * h) )" },
+        "g": { "display": "p / (ρ * h)", "js_expr": "( (p) / (rho * h) )" },
+        "h": { "display": "p / (ρ * g)", "js_expr": "( (p) / (rho * g) )" }
+      }
+    },
+    {
+      "id": "hydro_archimedes",
+      "topic": "Гидростатика и колебания",
+      "name": "Сила Архимеда",
+      "source_formula": "F_A = ρ_ж * g * V",
+      "variables": ["F_A", "rho_zh", "g", "V"],
+      "test_ranges": { "F_A": { "min": 1, "max": 5000 }, "rho_zh": { "min": 700, "max": 13600 }, "g": { "min": 1.62, "max": 24.79 }, "V": { "min": 0.01, "max": 5 } },
+      "solved_for": {
+        "F_A": { "display": "ρ_ж * g * V", "js_expr": "(rho_zh * g * V)" },
+        "rho_zh": { "display": "F_A / (g * V)", "js_expr": "( (F_A) / (g * V) )" },
+        "g": { "display": "F_A / (ρ_ж * V)", "js_expr": "( (F_A) / (rho_zh * V) )" },
+        "V": { "display": "F_A / (ρ_ж * g)", "js_expr": "( (F_A) / (rho_zh * g) )" }
+      }
+    },
+    {
+      "id": "osc_pendulum",
+      "topic": "Гидростатика и колебания",
+      "name": "Период математического маятника",
+      "source_formula": "T = 2 * π * √(l / g)",
+      "variables": ["T", "pi", "l", "g"],
+      "test_ranges": { "T": { "min": 0.2, "max": 20 }, "pi": { "min": 3.14159, "max": 3.14159 }, "l": { "min": 0.1, "max": 25 }, "g": { "min": 1.62, "max": 24.79 } },
+      "solved_for": {
+        "T": { "display": "2 * π * √(l / g)", "js_expr": "(2 * Math.PI * Math.sqrt((l) / (g)))" },
+        "l": { "display": "g * (T / (2 * π))^2", "js_expr": "(g * (((T) / (2 * Math.PI)) ** 2))" },
+        "g": { "display": "l / (T / (2 * π))^2", "js_expr": "( (l) / (((T) / (2 * Math.PI)) ** 2) )" }
+      }
+    },
+    {
+      "id": "osc_spring",
+      "topic": "Гидростатика и колебания",
+      "name": "Период пружинного маятника",
+      "source_formula": "T = 2 * π * √(m / k)",
+      "variables": ["T", "pi", "m", "k"],
+      "test_ranges": { "T": { "min": 0.1, "max": 10 }, "pi": { "min": 3.14159, "max": 3.14159 }, "m": { "min": 0.05, "max": 20 }, "k": { "min": 10, "max": 2000 } },
+      "solved_for": {
+        "T": { "display": "2 * π * √(m / k)", "js_expr": "(2 * Math.PI * Math.sqrt((m) / (k)))" },
+        "m": { "display": "k * (T / (2 * π))^2", "js_expr": "(k * (((T) / (2 * Math.PI)) ** 2))" },
+        "k": { "display": "m / (T / (2 * π))^2", "js_expr": "( (m) / (((T) / (2 * Math.PI)) ** 2) )" }
+      }
+    },
+    {
+      "id": "osc_wavelength",
+      "topic": "Гидростатика и колебания",
+      "name": "Длина волны",
+      "source_formula": "λ = v * T",
+      "variables": ["lam", "v", "T"],
+      "test_ranges": { "lam": { "min": 0.01, "max": 500 }, "v": { "min": 0.5, "max": 340 }, "T": { "min": 0.01, "max": 20 } },
+      "solved_for": {
+        "lam": { "display": "v * T", "js_expr": "(v * T)" },
+        "v": { "display": "λ / T", "js_expr": "( (lam) / (T) )" },
+        "T": { "display": "λ / v", "js_expr": "( (lam) / (v) )" }
+      }
+    },
+    {
+      "id": "elec_current",
+      "topic": "Электричество и оптика (базовые)",
+      "name": "Сила тока",
+      "source_formula": "I = q / t",
+      "variables": ["I", "q", "t"],
+      "test_ranges": { "I": { "min": 0.01, "max": 50 }, "q": { "min": 0.01, "max": 500 }, "t": { "min": 0.1, "max": 120 } },
+      "solved_for": {
+        "I": { "display": "q / t", "js_expr": "( (q) / (t) )" },
+        "q": { "display": "I * t", "js_expr": "(I * t)" },
+        "t": { "display": "q / I", "js_expr": "( (q) / (I) )" }
+      }
+    },
+    {
+      "id": "elec_ohm_segment",
+      "topic": "Электричество и оптика (базовые)",
+      "name": "Закон Ома для участка цепи",
+      "source_formula": "I = U / R",
+      "variables": ["I", "U", "R"],
+      "test_ranges": { "I": { "min": 0.01, "max": 20 }, "U": { "min": 1, "max": 380 }, "R": { "min": 0.5, "max": 1000 } },
+      "solved_for": {
+        "I": { "display": "U / R", "js_expr": "( (U) / (R) )" },
+        "U": { "display": "I * R", "js_expr": "(I * R)" },
+        "R": { "display": "U / I", "js_expr": "( (U) / (I) )" }
+      }
+    },
+    {
+      "id": "elec_resistance",
+      "topic": "Электричество и оптика (базовые)",
+      "name": "Сопротивление проводника",
+      "source_formula": "R = ρ * l / S",
+      "variables": ["R", "rho", "l", "S"],
+      "test_ranges": { "R": { "min": 0.1, "max": 500 }, "rho": { "min": 1e-7, "max": 1e-4 }, "l": { "min": 0.1, "max": 1000 }, "S": { "min": 1e-5, "max": 1e-3 } },
+      "solved_for": {
+        "R": { "display": "ρ * l / S", "js_expr": "( (rho * l) / (S) )" },
+        "rho": { "display": "(R * S) / l", "js_expr": "( (R * S) / (l) )" },
+        "l": { "display": "(R * S) / ρ", "js_expr": "( (R * S) / (rho) )" },
+        "S": { "display": "(ρ * l) / R", "js_expr": "( (rho * l) / (R) )" }
+      }
+    },
+    {
+      "id": "elec_joule_lenz",
+      "topic": "Электричество и оптика (базовые)",
+      "name": "Закон Джоуля-Ленца",
+      "source_formula": "Q = I^2 * R * t",
+      "variables": ["Q", "I", "R", "t"],
+      "test_ranges": { "Q": { "min": 1, "max": 50000 }, "I": { "min": 0.1, "max": 20 }, "R": { "min": 0.5, "max": 200 }, "t": { "min": 1, "max": 600 } },
+      "solved_for": {
+        "Q": { "display": "I^2 * R * t", "js_expr": "(((I) ** 2) * R * t)" },
+        "I": { "display": "sqrt(Q / (R * t))", "js_expr": "Math.sqrt((Q) / (R * t))" },
+        "R": { "display": "Q / (I^2 * t)", "js_expr": "( (Q) / (((I) ** 2) * t) )" },
+        "t": { "display": "Q / (I^2 * R)", "js_expr": "( (Q) / (((I) ** 2) * R) )" }
+      }
+    },
+    {
+      "id": "elec_power",
+      "topic": "Электричество и оптика (базовые)",
+      "name": "Мощность тока",
+      "source_formula": "P = I * U",
+      "variables": ["P", "I", "U"],
+      "test_ranges": { "P": { "min": 0.5, "max": 5000 }, "I": { "min": 0.05, "max": 30 }, "U": { "min": 1, "max": 380 } },
+      "solved_for": {
+        "P": { "display": "I * U", "js_expr": "(I * U)" },
+        "I": { "display": "P / U", "js_expr": "( (P) / (U) )" },
+        "U": { "display": "P / I", "js_expr": "( (P) / (I) )" }
+      }
+    },
+    {
+      "id": "elec_work",
+      "topic": "Электричество и оптика (базовые)",
+      "name": "Работа тока",
+      "source_formula": "A = I * U * t",
+      "variables": ["A", "I", "U", "t"],
+      "test_ranges": { "A": { "min": 1, "max": 50000 }, "I": { "min": 0.05, "max": 30 }, "U": { "min": 1, "max": 380 }, "t": { "min": 1, "max": 600 } },
+      "solved_for": {
+        "A": { "display": "I * U * t", "js_expr": "(I * U * t)" },
+        "I": { "display": "A / (U * t)", "js_expr": "( (A) / (U * t) )" },
+        "U": { "display": "A / (I * t)", "js_expr": "( (A) / (I * t) )" },
+        "t": { "display": "A / (I * U)", "js_expr": "( (A) / (I * U) )" }
+      }
+    },
+    {
+      "id": "opt_lens_power",
+      "topic": "Электричество и оптика (базовые)",
+      "name": "Оптическая сила линзы",
+      "source_formula": "D = 1 / F",
+      "variables": ["D", "F"],
+      "test_ranges": { "D": { "min": 0.2, "max": 20 }, "F": { "min": 0.05, "max": 5 } },
+      "solved_for": {
+        "D": { "display": "1 / F", "js_expr": "( (1) / (F) )" },
+        "F": { "display": "1 / D", "js_expr": "( (1) / (D) )" }
+      }
+    },
+    {
+      "id": "dyn_incline",
+      "topic": "Динамика",
+      "name": "Скатывающая сила на наклонной плоскости",
+      "source_formula": "F = m * g * sin(α)",
+      "variables": ["F", "m", "g", "alpha"],
+      "test_ranges": { "F": { "min": 1, "max": 500 }, "m": { "min": 0.5, "max": 100 }, "g": { "min": 1.62, "max": 24.79 }, "alpha": { "min": 0.1, "max": 1.4 } },
+      "solved_for": {
+        "F": { "display": "m * g * sin(α)", "js_expr": "(m * g * Math.sin(alpha))" },
+        "m": { "display": "F / (g * sin(α))", "js_expr": "( (F) / (g * Math.sin(alpha)) )" },
+        "g": { "display": "F / (m * sin(α))", "js_expr": "( (F) / (m * Math.sin(alpha)) )" }
+      }
+    },
+    {
+      "id": "dyn_friction_incline",
+      "topic": "Динамика",
+      "name": "Сила трения на наклонной плоскости",
+      "source_formula": "F_тр = μ * m * g * cos(α)",
+      "variables": ["F_tr", "mu", "m", "g", "alpha"],
+      "test_ranges": { "F_tr": { "min": 1, "max": 500 }, "mu": { "min": 0.05, "max": 1.2 }, "m": { "min": 0.5, "max": 100 }, "g": { "min": 1.62, "max": 24.79 }, "alpha": { "min": 0.05, "max": 1.2 } },
+      "solved_for": {
+        "F_tr": { "display": "μ * m * g * cos(α)", "js_expr": "(mu * m * g * Math.cos(alpha))" },
+        "mu": { "display": "F_тр / (m * g * cos(α))", "js_expr": "( (F_tr) / (m * g * Math.cos(alpha)) )" },
+        "m": { "display": "F_тр / (μ * g * cos(α))", "js_expr": "( (F_tr) / (mu * g * Math.cos(alpha)) )" },
+        "g": { "display": "F_тр / (μ * m * cos(α))", "js_expr": "( (F_tr) / (mu * m * Math.cos(alpha)) )" }
+      }
+    },
+    {
+      "id": "kin_vx",
+      "topic": "Кинематика",
+      "name": "Проекция скорости на ось X",
+      "source_formula": "v_x = v * cos(α)",
+      "variables": ["v_x", "v", "alpha"],
+      "test_ranges": { "v_x": { "min": 1, "max": 50 }, "v": { "min": 1, "max": 60 }, "alpha": { "min": 0.05, "max": 1.4 } },
+      "solved_for": {
+        "v_x": { "display": "v * cos(α)", "js_expr": "(v * Math.cos(alpha))" },
+        "v": { "display": "v_x / cos(α)", "js_expr": "( (v_x) / (Math.cos(alpha)) )" }
+      }
+    },
+    {
+      "id": "kin_range",
+      "topic": "Кинематика",
+      "name": "Дальность полёта при броске под углом",
+      "source_formula": "L = (v_0^2 * sin(2 * α)) / g",
+      "variables": ["L", "v_0", "alpha", "g"],
+      "test_ranges": { "L": { "min": 1, "max": 500 }, "v_0": { "min": 1, "max": 60 }, "alpha": { "min": 0.2, "max": 1.3 }, "g": { "min": 1.62, "max": 24.79 } },
+      "solved_for": {
+        "L": { "display": "(v_0^2 * sin(2 * α)) / g", "js_expr": "( (((v_0) ** 2) * Math.sin(2 * alpha)) / (g) )" },
+        "v_0": { "display": "sqrt((L * g) / sin(2 * α))", "js_expr": "Math.sqrt((L * g) / Math.sin(2 * alpha))" },
+        "g": { "display": "(v_0^2 * sin(2 * α)) / L", "js_expr": "( (((v_0) ** 2) * Math.sin(2 * alpha)) / (L) )" }
+      }
+    }
+  ];
+
+// ---------- Состояние ----------
+let currentFormula = null, targetVariable = null, solvedCount = 0;
+let nextFormulaTimer = null, countdownInterval = null, dragState = null, selection = [], activeZone = null;
+
+const $ = id => document.getElementById(id);
+const topicBadgeEl = $('topic-badge'), taskTitleEl = $('task-title'), taskDescriptionEl = $('task-description');
+const formulaDisplayEl = $('formula-display'), targetVarLabelEl = $('target-var-label');
+const varListEl = $('var-list'), mainDropZone = $('main-drop-zone'), resultBox = $('result-box');
+const delaySelectEl = $('next-delay-select'), solvedCounterEl = $('solved-counter');
+const wrapBtn = $('wrap-btn'), unwrapBtn = $('unwrap-btn'), delBtn = $('del-btn'), palettePanel = $('palette-panel'), selInfo = $('sel-info');
+
+// ---------- Символы переменных ----------
+const MATH_VARS = { pi:'π', rho:'ρ', mu:'μ', nu:'ν', lam:'λ', eta:'η', alpha:'α', Delta_l:'Δl', a_c:'a_ц',
+  F_tr:'F_тр', F_upr:'F_упр', F_tyazh:'F_тяж', A_polezn:'A_полезн', A_zatrach:'A_затрач', rho_zh:'ρ_ж' };
+const sym = id => MATH_VARS[id] || id;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+// ---------- Отрисовка формул: дерево -> HTML ----------
+const RAD_SVG = '<svg class="m-rad-sign" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M.6 11.2 2.6 9.9 5.2 18.6 9.8 .5" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const OPS = { '*':'·', '-':'−', '+':'+', '=':'=', '/':'÷' };
+let HL = null; // символ переменной, которую нужно подсветить
+
+function rVar(s) {
+  const i = s.indexOf('_'), base = i < 0 ? s : s.slice(0, i), sub = i < 0 ? '' : s.slice(i + 1);
+  return `<span class="m-var${s === HL ? ' hl' : ''}">${esc(base)}${sub ? `<sub>${esc(sub)}</sub>` : ''}</span>`;
+}
+const rParen = inner => `<span class="m-paren"><i class="m-lp"></i>${inner}<i class="m-rp"></i></span>`;
+function rNode(n) {
+  switch (n.t) {
+    case 'var':  return rVar(n.s);
+    case 'num':  return `<span class="m-n">${esc(n.s)}</span>`;
+    case 'op':   return `<span class="m-op${n.s === '=' ? ' m-eq' : ''}">${OPS[n.s] || esc(n.s)}</span>`;
+    case 'ph':   return '<i class="ph"></i>';
+    case 'frac': return `<span class="m-frac"><span class="m-top">${rSeq(n.n)}</span><span class="m-bot">${rSeq(n.d)}</span></span>`;
+    case 'paren':return rParen(rSeq(n.c));
+    case 'pow':  return `<span class="m-sup">${rSeq(n.b)}<span class="m-exp">${rSeq(n.e)}</span></span>`;
+    case 'root': return `<span class="m-root">${n.i ? `<span class="m-idx">${rSeq(n.i)}</span>` : ''}${RAD_SVG}<span class="m-rad">${rSeq(n.r)}</span></span>`;
+    case 'fn':   return `<span class="m-fn">${esc(n.name)}</span>${rParen(rSeq(n.c))}`;
+  }
+  return '';
+}
+function rSeq(seq) {
+  return `<span class="m-row">${seq.map((n, i) =>
+    (n.t === 'op' && n.s === '-' && (i === 0 || seq[i - 1].t === 'op'))
+      ? '<span class="m-op m-un">−</span>' : rNode(n)).join('')}</span>`;
+}
+
+// ---------- Разбор строки формулы -> дерево ----------
+function parseMath(str) {
+  const re = /\s*(\d+(?:\.\d+)?|\p{L}[\p{L}\p{N}]*(?:_[\p{L}\p{N}]+)?|[-+*/^()=√])/uy;
+  const toks = []; let m;
+  while ((m = re.exec(str))) toks.push(m[1]);
+  let p = 0;
+  const peek = () => toks[p], next = () => toks[p++];
+  const op = s => ({ t:'op', s });
+  const isProduct = seq => !seq.some(n => n.t === 'op' && (n.s === '+' || n.s === '-'));
+  const strip = seq => (seq.length === 1 && seq[0].t === 'paren') ? seq[0].c : seq;
+  const flat = n => (n.t === 'paren' && isProduct(n.c)) ? n.c : [n];
+  const group = () => { const c = parseSum(); next(); return c; }; // '(' уже съедена
+
+  function atom() {
+    const t = next();
+    if (t === '(') return { t:'paren', c: group() };
+    if (t === '√') {
+      if (peek() === '(') { next(); return { t:'root', r: group(), i: null }; }
+      return { t:'root', r: [atom()], i: null };
+    }
+    if (/^\d/.test(t)) return { t:'num', s:t };
+    if (peek() === '(' && /^(cos|sin|tan|ln|log|sqrt)$/.test(t)) {
+      next(); const c = group();
+      return t === 'sqrt' ? { t:'root', r:c, i:null } : { t:'fn', name:t, c };
+    }
+    return { t:'var', s:t };
+  }
+  function factor() {
+    const b = atom();
+    if (peek() === '^') { next(); return { t:'pow', b:[b], e: strip([atom()]) }; }
+    return b;
+  }
+  function parseTerm() {
+    let cur = [factor()];
+    while (peek() === '*' || peek() === '/') {
+      const o = next(), f = factor();
+      if (o === '*') { if (cur.length === 1) cur = flat(cur[0]); cur.push(op('*'), ...flat(f)); }
+      else cur = [{ t:'frac', n: strip(cur), d: strip([f]) }];
+    }
+    return cur;
+  }
+  function parseSum() {
+    const out = [];
+    for (;;) {
+      if (peek() === '-' || peek() === '+') out.push(op(next()));
+      out.push(...parseTerm());
+      if (peek() === '+' || peek() === '-') out.push(op(next())); else break;
+    }
+    return out;
+  }
+  const out = parseSum();
+  while (peek() === '=') { next(); out.push(op('='), ...parseSum()); }
+  return out;
+}
+
+// ---------- Рабочая область: DOM -> дерево / JS-код ----------
+function domToTree(zone) {
+  const tree = domToTreeRaw(zone), out = [];
+  tree.forEach((n, i) => {
+    if (i && n.t !== 'op' && tree[i - 1].t !== 'op') out.push({ t:'op', s:'*' }); // соседние операнды = умножение
+    out.push(n);
+  });
+  return out;
+}
+
+function domToTreeRaw(zone) {
+  return Array.from(zone.children).map(c => {
+    const sub = sel => domToTree(c.querySelector(':scope > ' + sel));
+    switch (c.dataset.nodeType) {
+      case 'token': {
+        const ty = c.dataset.type, v = c.dataset.value;
+        return ty === 'var' ? { t:'var', s:sym(v) } : ty === 'num' ? { t:'num', s:v } : { t:'op', s:v };
+      }
+      case 'fraction': return { t:'frac', n: sub('.numerator-slot'), d: sub('.denominator-slot') };
+      case 'parens':   return { t:'paren', c: sub('.parens-content') };
+      case 'func':     return { t:'fn', name:c.dataset.fn, c: sub('.arg-slot') };
+      case 'power':    return { t:'pow', b: sub('.base-slot'), e: sub('.exp-slot') };
+      case 'root': { const ix = c.querySelector(':scope > .index-slot');
+        return { t:'root', r: sub('.radicand-slot'), i: ix ? domToTree(ix) : null }; }
+    }
+  });
+}
+
+function nodeExpr(child) {
+  const sub = sel => buildExpressionFromDOM(child.querySelector(':scope > ' + sel));
+  switch (child.dataset.nodeType) {
+    case 'fraction': return `( (${sub('.numerator-slot')}) / (${sub('.denominator-slot')}) )`;
+    case 'parens':   return `( ${sub('.parens-content')} )`;
+    case 'func':     return `Math.${child.dataset.fn}(${sub('.arg-slot')})`;
+    case 'power':    return `Math.pow((${sub('.base-slot')}), (${sub('.exp-slot')}))`;
+    case 'root': {
+      const r = sub('.radicand-slot'), ix = child.querySelector(':scope > .index-slot');
+      return ix ? `__nroot((${r}), (${buildExpressionFromDOM(ix)}))` : `Math.sqrt(${r})`;
+    }
+  }
+}
+
+function buildExpressionFromDOM(zone) {
+  const children = Array.from(zone.children);
+  if (!children.length) throw new Error('В формуле есть незаполненные пустые ячейки или скобки.');
+
+  const parts = [];
+  let state = 'start'; // start | operand | binary | unary
+  const addOperand = expr => {
+    if (state === 'operand') parts.push('*');
+    parts.push(expr); state = 'operand';
+  };
+
+  for (const child of children) {
+    if (child.dataset.nodeType !== 'token') { addOperand(nodeExpr(child)); continue; }
+    const type = child.dataset.type, val = child.dataset.value;
+    if (type !== 'op') { addOperand(val); continue; }
+    if (val === '-') {
+      if (state === 'operand') { parts.push('-'); state = 'binary'; }
+      else if (state === 'start' || state === 'binary') { parts.push('-'); state = 'unary'; }
+      else throw new Error('Некорректная последовательность знаков «−».');
+    } else {
+      if (state !== 'operand') throw new Error(`Некорректное расположение знака «${OPS[val] || val}».`);
+      parts.push(val); state = 'binary';
+    }
+  }
+  if (state === 'binary' || state === 'unary') throw new Error('Выражение не может заканчиваться математическим знаком.');
+  return parts.join(' ');
+}
+
+// ---------- Drag & drop ----------
+function clearDragVisuals() {
+  document.body.classList.remove('is-dragging');
+  document.querySelectorAll('.drop-zone.drag-over').forEach(e => e.classList.remove('drag-over'));
+  document.querySelectorAll('.square-target').forEach(e => e.classList.remove('square-target'));
+  document.querySelectorAll('.dragging-source').forEach(e => e.classList.remove('dragging-source'));
+}
+
+function bindPaletteDrag(item) {
+  item.addEventListener('dragstart', e => {
+    e.stopPropagation();
+    dragState = { source:'palette', payload:{ kind:item.dataset.kind, value:item.dataset.value || '' } };
+    e.dataTransfer.effectAllowed = 'copy';
+    e.dataTransfer.setData('text/plain', 'palette');
+    document.body.classList.add('is-dragging');
+  });
+  item.addEventListener('dragend', () => { dragState = null; clearDragVisuals(); });
+  item.addEventListener('click', () => {
+    addFromPalette({ kind:item.dataset.kind, value:item.dataset.value || '' });
+    // на телефоне после конструкции/функции сразу возвращаемся к переменным и знакам
+    if (isCompactLayout() && !['var', 'num', 'op'].includes(item.dataset.kind)) setPalTab('main');
+  });
+}
+
+function makeNodeDraggable(node) {
+  node.setAttribute('draggable', 'true');
+  node.addEventListener('dragstart', e => {
+    if (e.target !== node) return;
+    e.stopPropagation();
+    dragState = { source:'workspace', element:node };
+    node.classList.add('dragging-source');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', 'workspace');
+    document.body.classList.add('is-dragging');
+  });
+  node.addEventListener('dragend', e => {
+    if (e.target === node) { e.stopPropagation(); dragState = null; clearDragVisuals(); }
+  });
+}
+
+// Ячейка, в которую добавляется карточка по клику. Выбирается кликом по пустому месту ячейки.
+function setActiveZone(z) {
+  if (activeZone) activeZone.classList.remove('active');
+  activeZone = z;
+  if (z) z.classList.add('active');
+}
+function currentZone() {
+  if (!activeZone || !activeZone.isConnected) setActiveZone(mainDropZone);
+  return activeZone;
+}
+function addFromPalette(payload) {
+  const zone = currentZone();
+  if (payload.kind === 'square') { // «Квадрат» по клику: на выделенный элемент или на последний в ячейке
+    let t = selection.length === 1 ? selection[0] : null;
+    if (!t) {
+      const last = zone.lastElementChild;
+      if (last && !(last.dataset.nodeType === 'token' && last.dataset.type === 'op')) t = last;
+    }
+    if (t) { squareNode(t); return; }
+  }
+  const node = createWorkspaceNode(payload);
+  zone.appendChild(node);
+  const first = node.querySelector(':scope > .slot');
+  if (first) setActiveZone(first); // дальше сразу заполняем новую конструкцию
+}
+
+function setupDropZone(zone) {
+  zone.addEventListener('click', e => { if (e.target === zone) setActiveZone(zone); });
+  zone.addEventListener('dragover', e => {
+    e.preventDefault(); e.stopPropagation();
+    if (dragState && dragState.source === 'workspace' && dragState.element.contains(zone)) {
+      e.dataTransfer.dropEffect = 'none'; return;
+    }
+    e.dataTransfer.dropEffect = dragState && dragState.source === 'workspace' ? 'move' : 'copy';
+    zone.classList.add('drag-over');
+  });
+  zone.addEventListener('dragleave', e => {
+    e.stopPropagation();
+    if (!zone.contains(e.relatedTarget)) zone.classList.remove('drag-over');
+  });
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); e.stopPropagation();
+    zone.classList.remove('drag-over');
+    if (!dragState) return;
+    if (dragState.source === 'palette') {
+      zone.appendChild(createWorkspaceNode(dragState.payload));
+      setActiveZone(zone);
+    } else {
+      const mv = dragState.element;
+      if (!mv || mv.contains(zone) || mv.parentElement === zone) return;
+      zone.appendChild(mv);
+      selection = selection.filter(n => n.parentElement === mv.parentElement && n !== mv);
+      updateSelectionUI();
+    }
+    dragState = null; clearDragVisuals();
+  });
+}
+
+// ---------- Узлы рабочей области ----------
+function slot(cls, placeholder) {
+  const s = el('div', `drop-zone slot ${cls}`);
+  s.dataset.ph = placeholder;
+  setupDropZone(s);
+  return s;
+}
+
+function removeNode(node) {
+  selection = selection.filter(n => !node.contains(n));
+  node.remove();
+  updateSelectionUI();
+}
+
+function removeButton(node) {
+  const b = el('button', 'remove-btn', '×');
+  b.type = 'button'; b.title = 'Удалить';
+  b.addEventListener('click', e => { e.stopPropagation(); removeNode(node); });
+  return b;
+}
+
+// Возвести существующий элемент в квадрат: он становится основанием степени с показателем 2
+function squareNode(target) {
+  const pw = createWorkspaceNode({ kind:'square' });
+  target.parentElement.insertBefore(pw, target);
+  pw.querySelector(':scope > .base-slot').appendChild(target);
+  selection = []; updateSelectionUI();
+}
+
+// Карточку «Квадрат» можно уронить на узел (кроме знаков) — тогда она применится к нему
+function bindSquareTarget(node) {
+  const active = () => dragState && dragState.source === 'palette' && dragState.payload.kind === 'square';
+  node.addEventListener('dragover', e => {
+    if (!active()) return;
+    e.preventDefault(); e.stopPropagation();
+    e.dataTransfer.dropEffect = 'copy';
+    node.classList.add('square-target');
+  });
+  node.addEventListener('dragleave', e => {
+    const r = e.relatedTarget, z = r && r.closest && r.closest('.drop-zone');
+    if (!r || !node.contains(r) || (z && node.contains(z))) node.classList.remove('square-target');
+  });
+  node.addEventListener('drop', e => {
+    if (!active()) return;
+    e.preventDefault(); e.stopPropagation();
+    squareNode(node);
+    dragState = null; clearDragVisuals();
+  });
+}
+
+function createWorkspaceNode({ kind, value }) {
+  if (kind === 'square') { // самостоятельный квадрат: степень с готовым показателем 2 и пустым основанием
+    const pw = createWorkspaceNode({ kind:'power' });
+    pw.querySelector(':scope > .exp-slot').append(createWorkspaceNode({ kind:'num', value:'2' }));
+    return pw;
+  }
+  const node = el('div', 'node');
+  if (kind === 'fraction') {
+    node.className = 'node struct fraction-box'; node.dataset.nodeType = 'fraction';
+    node.append(removeButton(node), slot('fraction-slot numerator-slot', 'числитель'),
+      el('div', 'fraction-bar'), slot('fraction-slot denominator-slot', 'знаменатель'));
+  } else if (kind === 'parens') {
+    node.className = 'node struct parens-box'; node.dataset.nodeType = 'parens';
+    node.append(removeButton(node), el('i', 'm-lp'), slot('parens-content', 'выражение'), el('i', 'm-rp'));
+  } else if (kind === 'power') {
+    node.className = 'node struct power-box'; node.dataset.nodeType = 'power';
+    node.append(removeButton(node), slot('base-slot', 'основание'), slot('exp-slot', 'степень'));
+  } else if (kind === 'sin' || kind === 'cos') {
+    node.className = 'node struct func-box'; node.dataset.nodeType = 'func'; node.dataset.fn = kind;
+    node.append(removeButton(node), el('span', 'func-name', kind), el('i', 'm-lp'), slot('arg-slot', 'угол'), el('i', 'm-rp'));
+  } else if (kind === 'root' || kind === 'nroot') {
+    node.className = 'node struct root-box'; node.dataset.nodeType = 'root';
+    node.append(removeButton(node));
+    if (kind === 'nroot') node.append(slot('index-slot', 'n'));
+    node.append(el('div', 'rad-sign', RAD_SVG), slot('radicand-slot', 'подкоренное выражение'));
+  } else {
+    node.className = 'node token-card'; node.dataset.nodeType = 'token';
+    node.dataset.type = kind; node.dataset.value = value;
+    node.innerHTML = kind === 'var' ? rVar(sym(value)) : esc(kind === 'op' ? (OPS[value] || value) : value);
+    node.append(removeButton(node));
+  }
+  makeNodeDraggable(node);
+  if (kind !== 'op') bindSquareTarget(node);
+  node.addEventListener('click', e => onNodeClick(e, node));
+  return node;
+}
+
+// ---------- Выделение и скобки ----------
+function updateSelectionUI() {
+  document.querySelectorAll('.node.selected').forEach(n => { if (!selection.includes(n)) n.classList.remove('selected'); });
+  selection.forEach(n => n.classList.add('selected'));
+  wrapBtn.disabled = delBtn.disabled = !selection.length;
+  unwrapBtn.disabled = !(selection.length === 1 && selection[0].dataset.nodeType === 'parens');
+  selInfo.textContent = selection.length ? `Выделено: ${selection.length}`
+    : (isCompactLayout() ? 'Тап — выделить' : 'Кликайте по элементам, чтобы выделить');
+}
+
+function onNodeClick(e, node) {
+  const z = e.target.closest('.drop-zone');
+  if (z && node.contains(z)) return; // клик внутри вложенной ячейки
+  e.stopPropagation();
+  if (selection.length && selection[0].parentElement !== node.parentElement) selection = [];
+  if (e.shiftKey && selection.length) {
+    const sibs = Array.from(node.parentElement.children);
+    const a = sibs.indexOf(selection[selection.length - 1]), b = sibs.indexOf(node);
+    selection = sibs.slice(Math.min(a, b), Math.max(a, b) + 1);
+  } else if (selection.includes(node)) {
+    selection = selection.filter(n => n !== node);
+  } else {
+    selection.push(node);
+  }
+  updateSelectionUI();
+}
+
+function wrapSelection() {
+  if (!selection.length) return;
+  const parent = selection[0].parentElement, kids = Array.from(parent.children);
+  const idx = selection.map(n => kids.indexOf(n));
+  const lo = Math.min(...idx), hi = Math.max(...idx); // захватываем всё между крайними
+  const box = createWorkspaceNode({ kind:'parens' });
+  parent.insertBefore(box, kids[lo]);
+  const inner = box.querySelector(':scope > .parens-content');
+  kids.slice(lo, hi + 1).forEach(n => inner.appendChild(n));
+  selection = [box]; updateSelectionUI();
+}
+
+function deleteSelection() {
+  if (!selection.length) return;
+  selection.forEach(n => n.remove());
+  selection = []; updateSelectionUI();
+}
+
+function unwrapSelection() {
+  const box = selection[0];
+  if (!box || box.dataset.nodeType !== 'parens') return;
+  const items = Array.from(box.querySelector(':scope > .parens-content').children);
+  items.forEach(n => box.parentElement.insertBefore(n, box));
+  box.remove(); selection = items; updateSelectionUI();
+}
+
+wrapBtn.addEventListener('click', () => wrapSelection());
+unwrapBtn.addEventListener('click', unwrapSelection);
+delBtn.addEventListener('click', deleteSelection);
+document.addEventListener('click', e => {
+  if (e.target.closest('.selection-bar, .actions-bar')) return;
+  if (selection.length) { selection = []; updateSelectionUI(); }
+});
+document.addEventListener('keydown', e => {
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.key === '(') { e.preventDefault(); wrapSelection(); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && selection.length) {
+    e.preventDefault(); deleteSelection();
+  } else if (e.key === 'Escape') { selection = []; updateSelectionUI(); }
+});
+
+// ---------- Палитра ----------
+const isCompactLayout = () => window.matchMedia('(max-width:760px), (max-height:520px) and (pointer:coarse)').matches;
+function setPalTab(tab) {
+  palettePanel.dataset.tab = tab;
+  document.querySelectorAll('.pal-tab').forEach(t => t.classList.toggle('on', t.dataset.tab === tab));
+  document.querySelectorAll('.pal-group').forEach(g => g.classList.toggle('show', g.dataset.tab === tab));
+}
+document.querySelectorAll('.pal-tab').forEach(t => t.addEventListener('click', () => setPalTab(t.dataset.tab)));
+setPalTab('main');
+
+document.querySelectorAll('.palette-item').forEach(bindPaletteDrag);
+setupDropZone(mainDropZone);
+
+const PH = { t:'ph' };
+function addStructItem(listId, kind, label, tree) {
+  const item = el('div', 'palette-item struct-item',
+    `<span class="m-icon">${rSeq([tree])}</span><span class="lbl">${label}</span>`);
+  item.draggable = true; item.dataset.kind = kind;
+  bindPaletteDrag(item);
+  $(listId).append(item);
+}
+[
+  ['fraction', 'Дробь',          { t:'frac', n:[PH], d:[PH] }],
+  ['power',    'Степень',        { t:'pow', b:[PH], e:[PH] }],
+  ['square',   'Квадрат', { t:'pow', b:[PH], e:[{ t:'num', s:'2' }] }],
+  ['root',     'Корень',         { t:'root', r:[PH], i:null }],
+  ['nroot',    'Корень n-й степени', { t:'root', r:[PH], i:[PH] }],
+  ['parens',   'Скобки',         { t:'paren', c:[PH] }]
+].forEach(([kind, label, tree]) => addStructItem('struct-list', kind, label, tree));
+['sin', 'cos'].forEach(f => addStructItem('func-list', f, f === 'sin' ? 'Синус' : 'Косинус', { t:'fn', name:f, c:[PH] }));
+
+// sin/cos показываем только если они нужны в текущей формуле (в условии или в эталонных ответах)
+const needsTrig = f => [f.source_formula, ...Object.values(f.solved_for).map(x => x.display)].some(t => /(sin|cos)\(/.test(t));
+
+function rebuildVariablePalette(variables) {
+  varListEl.innerHTML = '';
+  variables.forEach(v => {
+    const card = el('div', 'palette-item chip var', rVar(sym(v)));
+    card.draggable = true; card.dataset.kind = 'var'; card.dataset.value = v;
+    bindPaletteDrag(card);
+    varListEl.append(card);
+  });
+}
+
+// ---------- Задания ----------
+function clearScheduledTransition() {
+  clearTimeout(nextFormulaTimer); clearInterval(countdownInterval);
+  nextFormulaTimer = countdownInterval = null;
+}
+
+function resetWorkspace() {
+  clearScheduledTransition();
+  mainDropZone.innerHTML = '';
+  selection = []; updateSelectionUI();
+  setActiveZone(mainDropZone);
+  resultBox.className = 'result-box'; resultBox.innerHTML = '';
+}
+
+const varChip = s => `<span class="var-chip">${rSeq([{ t:'var', s }])}</span>`;
+
+function pickRandomTask() {
+  const pool = currentFormula ? FORMULAS_DATA.filter(f => f.id !== currentFormula.id) : FORMULAS_DATA;
+  const formula = pool[Math.floor(Math.random() * pool.length)];
+  // variables[0] — левая часть исходной формулы: её «выражение» совпало бы с самой формулой
+  const keys = Object.keys(formula.solved_for).filter(k => k !== formula.variables[0]);
+  currentFormula = formula;
+  targetVariable = keys[Math.floor(Math.random() * keys.length)];
+
+  topicBadgeEl.textContent = formula.topic;
+  taskTitleEl.textContent = formula.name;
+  HL = sym(targetVariable);
+  formulaDisplayEl.innerHTML = rSeq(parseMath(formula.source_formula));
+  HL = null;
+  taskDescriptionEl.innerHTML = `Выразите <span class="d-mid">переменную</span> ${varChip(sym(targetVariable))} <span class="d-tail"> из этой формулы.</span>`;
+  targetVarLabelEl.innerHTML = rSeq([{ t:'var', s:sym(targetVariable) }, { t:'op', s:'=' }]);
+
+  rebuildVariablePalette(formula.variables);
+  $('func-group').hidden = $('tab-func').hidden = !needsTrig(formula);
+  if ($('tab-func').hidden && palettePanel.dataset.tab === 'func') setPalTab('main');
+  resetWorkspace();
+}
+
+// ---------- Проверка ----------
+const randomInRange = (min, max) => min + Math.random() * (max - min);
+const nroot = (x, n) => (x < 0 && Number.isInteger(n) && n % 2 !== 0) ? -Math.pow(-x, 1 / n) : Math.pow(x, 1 / n);
+
+function formatNumber(val) {
+  if (typeof val !== 'number' || Number.isNaN(val)) return 'Не определено';
+  if (!Number.isFinite(val)) return '∞ (деление на 0)';
+  return Number(val.toFixed(4)).toString();
+}
+
+function renderSyntaxError(message) {
+  clearScheduledTransition();
+  resultBox.className = 'result-box error';
+  resultBox.innerHTML = `<div class="result-header"><div class="result-title">❌ Неверно</div><button type="button" class="result-close" aria-label="Закрыть">×</button></div><p>${esc(message)}</p>`;
+}
+
+const nextLabel = n => isCompactLayout() ? `Далее через ${n} сек` : `Следующая формула через ${n} сек`;
+
+function scheduleNextFormulaIfNeeded() {
+  const delaySec = Number(delaySelectEl.value);
+  if (delaySec <= 0) { pickRandomTask(); return; }
+  let remaining = delaySec;
+  countdownInterval = setInterval(() => {
+    remaining -= 1;
+    const pill = $('next-timer-pill');
+    if (pill && remaining > 0) pill.textContent = nextLabel(remaining);
+  }, 1000);
+  nextFormulaTimer = setTimeout(pickRandomTask, delaySec * 1000);
+}
+
+function renderVerificationResult(ok, studentTree, expectedTree, knownVars, rows, note = '') {
+  clearScheduledTransition();
+  resultBox.className = `result-box ${ok ? 'success' : 'error'}`;
+  const lhs = [{ t:'var', s:sym(targetVariable) }, { t:'op', s:'=' }];
+  const line = (label, tree) => `<div class="formula-line"><span class="fl-label">${label}</span><span class="fl-math">${rSeq([...lhs, ...tree])}</span></div>`;
+
+  const head = [...knownVars.map(v => `<th>${rVar(sym(v))}</th>`), '<th>Ваш ответ</th>', '<th>Эталон</th>'].join('');
+  const body = rows.map(r => `<tr>${knownVars.map(v => `<td>${formatNumber(r.sample[v])}</td>`).join('')}
+    <td class="${r.isRowMatch ? 'val-match' : 'val-mismatch'}">${formatNumber(r.studentVal)}</td>
+    <td>${formatNumber(r.expectedVal)}</td></tr>`).join('');
+
+  const delaySec = Number(delaySelectEl.value);
+  const timed = ok && delaySec > 0;
+  resultBox.innerHTML = `
+    <div class="result-header">
+      <div class="result-title">${ok ? '✅ Верно!' : '❌ Неверно'}</div>
+      ${timed ? `<div id="next-timer-pill" class="next-timer-pill">${nextLabel(delaySec)}</div>` : ''}
+      <button type="button" class="result-close" aria-label="Закрыть">×</button>
+    </div>
+    ${timed ? `<div class="timer-bar"><span style="animation-duration:${delaySec}s"></span></div>` : ''}
+    ${line('Ваш ответ', studentTree)}
+    ${ok && expectedTree ? line('Эталон', expectedTree) : ''}
+    ${note ? `<p class="calc-note">⚠️ ${esc(note)}</p>` : ''}
+    <div class="table-wrapper"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+
+  if (ok) {
+    solvedCount += 1;
+    solvedCounterEl.textContent = `Решено верно: ${solvedCount}`;
+    scheduleNextFormulaIfNeeded();
+  }
+}
+
+resultBox.addEventListener('click', e => { if (e.target.closest('.result-close')) resultBox.className = 'result-box'; });
+$('clear-btn').addEventListener('click', resetWorkspace);
+$('skip-btn').addEventListener('click', pickRandomTask);
+
+$('check-btn').addEventListener('click', () => {
+  if (!currentFormula || !targetVariable) return;
+  let code;
+  try { code = buildExpressionFromDOM(mainDropZone); }
+  catch (err) { renderSyntaxError(err.message); return; }
+
+  const knownVars = currentFormula.variables.filter(v => v !== targetVariable);
+  const solved = currentFormula.solved_for[targetVariable];
+  if (!solved) { renderSyntaxError(`Для переменной «${targetVariable}» не найден эталон.`); return; }
+
+  let studentFn, expectedFn;
+  try {
+    studentFn = new Function('__nroot', ...knownVars, `return (${code});`);
+    expectedFn = new Function('__nroot', ...knownVars, `return (${solved.js_expr});`);
+  } catch (_) { renderSyntaxError('Не удалось распознать математическое выражение.'); return; }
+
+  const makeSample = () => {
+    const sample = {};
+    knownVars.forEach(v => {
+      const r = currentFormula.test_ranges[v] || { min:1, max:10 };
+      if (v === 'pi') sample[v] = Math.PI;
+      else if (r.min === r.max) sample[v] = r.min; // константа
+      else { const raw = randomInRange(r.min, r.max); sample[v] = r.max < 1 ? Number(raw.toPrecision(4)) : Number(raw.toFixed(2)); }
+    });
+    return sample;
+  };
+
+  // Случайные значения иногда выходят за область определения (например, отрицательное число под корнем):
+  // такие наборы пропускаем, иначе верный ответ получил бы «Неверно». Нужны 5 наборов, где эталон существует.
+  const rows = [], singular = [];
+  for (let tries = 0; rows.length < 5 && tries < 500; tries++) {
+    const sample = makeSample(), args = knownVars.map(v => sample[v]);
+    let studentVal = NaN, expectedVal = NaN;
+    try { expectedVal = expectedFn(nroot, ...args); } catch (_) {}
+    if (typeof expectedVal !== 'number' || !Number.isFinite(expectedVal)) continue;
+    try { studentVal = studentFn(nroot, ...args); } catch (_) {}
+    const finite = typeof studentVal === 'number' && Number.isFinite(studentVal);
+    const isRowMatch = finite && Math.abs(studentVal - expectedVal) <= 1e-9 + 1e-6 * Math.abs(expectedVal);
+    const row = { sample, studentVal, expectedVal, isRowMatch };
+    // Выражение пользователя не определено там, где эталон определён (деление на 0, корень из отрицательного):
+    // это может быть случайная «особая точка» верной записи, поэтому такой набор пропускаем и берём другой.
+    // Если выражение не определено почти везде — набор вернётся ниже и ответ будет неверным.
+    if (!finite) { if (singular.length < 5) singular.push(row); continue; }
+    rows.push(row);
+  }
+  while (rows.length < 5 && singular.length) rows.push(singular.shift());
+  if (!rows.length) { renderSyntaxError('Не удалось подобрать допустимые тестовые значения для этой формулы.'); return; }
+  const allPassed = rows.every(r => r.isRowMatch);
+
+  let expectedTree = null;
+  try { expectedTree = parseMath(solved.display); } catch (_) {}
+  let note = '';
+  if (!allPassed) {
+    const vals = rows.map(r => r.studentVal);
+    if (vals.some(v => v === Infinity || v === -Infinity)) note = 'В вашем выражении получается деление на ноль.';
+    else if (vals.some(v => Number.isNaN(v))) note = 'В вашем выражении получается недопустимая операция (например, корень из отрицательного числа или 0/0).';
+  }
+  renderVerificationResult(allPassed, domToTree(mainDropZone), expectedTree, knownVars, rows, note);
+});
+
+pickRandomTask();
+
+// ---------- Интеграция с Telegram Mini App ----------
+(function initTelegram() {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (!tg) return; // открыто вне Telegram — работаем как обычный сайт
+
+  try { tg.ready(); } catch (_) {}
+  try { tg.expand(); } catch (_) {}
+  // В свежих версиях SDK: чтобы свайп вниз не закрывал приложение во время работы с формулами
+  try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (_) {}
+  // Шапка Telegram в цвет фона
+  try { tg.setHeaderColor && tg.setHeaderColor('secondary_bg_color'); } catch (_) {}
+  try { tg.setBackgroundColor && tg.setBackgroundColor('secondary_bg_color'); } catch (_) {}
+
+  const applyTheme = () => {
+    const scheme = tg.colorScheme === 'dark' ? 'dark' : 'light';
+    document.documentElement.dataset.tgTheme = scheme;
+    document.documentElement.style.colorScheme = scheme;
+  };
+  applyTheme();
+  tg.onEvent && tg.onEvent('themeChanged', applyTheme);
+
+  // На всякий случай: если Telegram передал viewportStableHeight, подгоним под него мобильный layout
+  const applyViewport = () => {
+    const h = tg.viewportStableHeight || (tg.viewportHeight || 0);
+    if (h) document.documentElement.style.setProperty('--tg-viewport-height', h + 'px');
+  };
+  applyViewport();
+  tg.onEvent && tg.onEvent('viewportChanged', applyViewport);
+})();
+</script>
+</body>
+</html>
