@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Тренажёр преобразования формул</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -34,31 +34,6 @@
   --err-bg:#3a1618;--err-line:#c8454a;--err-text:#ffc9c9;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -10px rgba(0,0,0,.55);
 }}
-
-/* ===== Telegram Mini App: подхват темы ===== */
-:root[data-tg-theme="light"]{
-  --bg:var(--tg-theme-secondary-bg-color,#f2f4fb);
-  --card:var(--tg-theme-bg-color,#fff);
-  --soft:var(--tg-theme-secondary-bg-color,#f6f8fc);
-  --text:var(--tg-theme-text-color,#18213a);
-  --muted:var(--tg-theme-hint-color,#667089);
-  --line:var(--tg-theme-section-separator-color,#e2e7f1);
-  --primary:var(--tg-theme-button-color,#4f46e5);
-  --primary-h:var(--tg-theme-button-color,#4338ca);
-  --on-primary:var(--tg-theme-button-text-color,#fff);
-}
-:root[data-tg-theme="dark"]{
-  --bg:var(--tg-theme-secondary-bg-color,#0f1424);
-  --card:var(--tg-theme-bg-color,#171e33);
-  --soft:var(--tg-theme-secondary-bg-color,#1c2440);
-  --text:var(--tg-theme-text-color,#e8ecf8);
-  --muted:var(--tg-theme-hint-color,#94a0c0);
-  --line:var(--tg-theme-section-separator-color,#2a3354);
-  --primary:var(--tg-theme-button-color,#818cf8);
-  --primary-h:var(--tg-theme-button-color,#9aa4fa);
-  --on-primary:var(--tg-theme-button-text-color,#0f1424);
-}
-
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--ui);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:26px 18px 48px;
   background:radial-gradient(1100px 480px at 8% -8%,var(--primary-soft),transparent 62%),var(--bg)}
@@ -332,6 +307,11 @@ button,.palette-item,.node,select{touch-action:manipulation;-webkit-tap-highligh
   .hero{padding:6px 10px;gap:4px 8px}
   .struct-grid{flex-wrap:wrap;overflow-x:visible}
   .result-box.success,.result-box.error{left:auto;width:min(560px,100% - 16px);max-height:80dvh}
+}
+
+/* Небольшой запас под верхнюю панель клиента Telegram на мобильных экранах */
+body.in-tg.tg-mobile .container{
+  padding-top:calc(16px + env(safe-area-inset-top));
 }
 </style>
 </head>
@@ -1133,7 +1113,6 @@ function bindPaletteDrag(item) {
   item.addEventListener('dragend', () => { dragState = null; clearDragVisuals(); });
   item.addEventListener('click', () => {
     addFromPalette({ kind:item.dataset.kind, value:item.dataset.value || '' });
-    // на телефоне после конструкции/функции сразу возвращаемся к переменным и знакам
     if (isCompactLayout() && !['var', 'num', 'op'].includes(item.dataset.kind)) setPalTab('main');
   });
 }
@@ -1154,7 +1133,6 @@ function makeNodeDraggable(node) {
   });
 }
 
-// Ячейка, в которую добавляется карточка по клику. Выбирается кликом по пустому месту ячейки.
 function setActiveZone(z) {
   if (activeZone) activeZone.classList.remove('active');
   activeZone = z;
@@ -1166,7 +1144,7 @@ function currentZone() {
 }
 function addFromPalette(payload) {
   const zone = currentZone();
-  if (payload.kind === 'square') { // «Квадрат» по клику: на выделенный элемент или на последний в ячейке
+  if (payload.kind === 'square') {
     let t = selection.length === 1 ? selection[0] : null;
     if (!t) {
       const last = zone.lastElementChild;
@@ -1177,7 +1155,7 @@ function addFromPalette(payload) {
   const node = createWorkspaceNode(payload);
   zone.appendChild(node);
   const first = node.querySelector(':scope > .slot');
-  if (first) setActiveZone(first); // дальше сразу заполняем новую конструкцию
+  if (first) setActiveZone(first);
 }
 
 function setupDropZone(zone) {
@@ -1233,7 +1211,6 @@ function removeButton(node) {
   return b;
 }
 
-// Возвести существующий элемент в квадрат: он становится основанием степени с показателем 2
 function squareNode(target) {
   const pw = createWorkspaceNode({ kind:'square' });
   target.parentElement.insertBefore(pw, target);
@@ -1241,7 +1218,6 @@ function squareNode(target) {
   selection = []; updateSelectionUI();
 }
 
-// Карточку «Квадрат» можно уронить на узел (кроме знаков) — тогда она применится к нему
 function bindSquareTarget(node) {
   const active = () => dragState && dragState.source === 'palette' && dragState.payload.kind === 'square';
   node.addEventListener('dragover', e => {
@@ -1263,7 +1239,7 @@ function bindSquareTarget(node) {
 }
 
 function createWorkspaceNode({ kind, value }) {
-  if (kind === 'square') { // самостоятельный квадрат: степень с готовым показателем 2 и пустым основанием
+  if (kind === 'square') {
     const pw = createWorkspaceNode({ kind:'power' });
     pw.querySelector(':scope > .exp-slot').append(createWorkspaceNode({ kind:'num', value:'2' }));
     return pw;
@@ -1311,7 +1287,7 @@ function updateSelectionUI() {
 
 function onNodeClick(e, node) {
   const z = e.target.closest('.drop-zone');
-  if (z && node.contains(z)) return; // клик внутри вложенной ячейки
+  if (z && node.contains(z)) return;
   e.stopPropagation();
   if (selection.length && selection[0].parentElement !== node.parentElement) selection = [];
   if (e.shiftKey && selection.length) {
@@ -1330,7 +1306,7 @@ function wrapSelection() {
   if (!selection.length) return;
   const parent = selection[0].parentElement, kids = Array.from(parent.children);
   const idx = selection.map(n => kids.indexOf(n));
-  const lo = Math.min(...idx), hi = Math.max(...idx); // захватываем всё между крайними
+  const lo = Math.min(...idx), hi = Math.max(...idx);
   const box = createWorkspaceNode({ kind:'parens' });
   parent.insertBefore(box, kids[lo]);
   const inner = box.querySelector(':scope > .parens-content');
@@ -1398,7 +1374,6 @@ function addStructItem(listId, kind, label, tree) {
 ].forEach(([kind, label, tree]) => addStructItem('struct-list', kind, label, tree));
 ['sin', 'cos'].forEach(f => addStructItem('func-list', f, f === 'sin' ? 'Синус' : 'Косинус', { t:'fn', name:f, c:[PH] }));
 
-// sin/cos показываем только если они нужны в текущей формуле (в условии или в эталонных ответах)
 const needsTrig = f => [f.source_formula, ...Object.values(f.solved_for).map(x => x.display)].some(t => /(sin|cos)\(/.test(t));
 
 function rebuildVariablePalette(variables) {
@@ -1430,7 +1405,6 @@ const varChip = s => `<span class="var-chip">${rSeq([{ t:'var', s }])}</span>`;
 function pickRandomTask() {
   const pool = currentFormula ? FORMULAS_DATA.filter(f => f.id !== currentFormula.id) : FORMULAS_DATA;
   const formula = pool[Math.floor(Math.random() * pool.length)];
-  // variables[0] — левая часть исходной формулы: её «выражение» совпало бы с самой формулой
   const keys = Object.keys(formula.solved_for).filter(k => k !== formula.variables[0]);
   currentFormula = formula;
   targetVariable = keys[Math.floor(Math.random() * keys.length)];
@@ -1463,6 +1437,7 @@ function renderSyntaxError(message) {
   clearScheduledTransition();
   resultBox.className = 'result-box error';
   resultBox.innerHTML = `<div class="result-header"><div class="result-title">❌ Неверно</div><button type="button" class="result-close" aria-label="Закрыть">×</button></div><p>${esc(message)}</p>`;
+  window.__tgNotify?.('error');
 }
 
 const nextLabel = n => isCompactLayout() ? `Далее через ${n} сек` : `Следующая формула через ${n} сек`;
@@ -1504,6 +1479,8 @@ function renderVerificationResult(ok, studentTree, expectedTree, knownVars, rows
     ${note ? `<p class="calc-note">⚠️ ${esc(note)}</p>` : ''}
     <div class="table-wrapper"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 
+  window.__tgNotify?.(ok ? 'success' : 'error');
+
   if (ok) {
     solvedCount += 1;
     solvedCounterEl.textContent = `Решено верно: ${solvedCount}`;
@@ -1536,14 +1513,12 @@ $('check-btn').addEventListener('click', () => {
     knownVars.forEach(v => {
       const r = currentFormula.test_ranges[v] || { min:1, max:10 };
       if (v === 'pi') sample[v] = Math.PI;
-      else if (r.min === r.max) sample[v] = r.min; // константа
+      else if (r.min === r.max) sample[v] = r.min;
       else { const raw = randomInRange(r.min, r.max); sample[v] = r.max < 1 ? Number(raw.toPrecision(4)) : Number(raw.toFixed(2)); }
     });
     return sample;
   };
 
-  // Случайные значения иногда выходят за область определения (например, отрицательное число под корнем):
-  // такие наборы пропускаем, иначе верный ответ получил бы «Неверно». Нужны 5 наборов, где эталон существует.
   const rows = [], singular = [];
   for (let tries = 0; rows.length < 5 && tries < 500; tries++) {
     const sample = makeSample(), args = knownVars.map(v => sample[v]);
@@ -1554,9 +1529,6 @@ $('check-btn').addEventListener('click', () => {
     const finite = typeof studentVal === 'number' && Number.isFinite(studentVal);
     const isRowMatch = finite && Math.abs(studentVal - expectedVal) <= 1e-9 + 1e-6 * Math.abs(expectedVal);
     const row = { sample, studentVal, expectedVal, isRowMatch };
-    // Выражение пользователя не определено там, где эталон определён (деление на 0, корень из отрицательного):
-    // это может быть случайная «особая точка» верной записи, поэтому такой набор пропускаем и берём другой.
-    // Если выражение не определено почти везде — набор вернётся ниже и ответ будет неверным.
     if (!finite) { if (singular.length < 5) singular.push(row); continue; }
     rows.push(row);
   }
@@ -1575,37 +1547,25 @@ $('check-btn').addEventListener('click', () => {
   renderVerificationResult(allPassed, domToTree(mainDropZone), expectedTree, knownVars, rows, note);
 });
 
-pickRandomTask();
-
-// ---------- Интеграция с Telegram Mini App ----------
-(function initTelegram() {
+// ---------- Интеграция с Telegram Mini Apps (безопасна вне Telegram) ----------
+(() => {
   const tg = window.Telegram && window.Telegram.WebApp;
-  if (!tg) return; // открыто вне Telegram — работаем как обычный сайт
+  const active = tg && tg.platform && tg.platform !== 'unknown';
+  if (!active) return;
 
-  try { tg.ready(); } catch (_) {}
-  try { tg.expand(); } catch (_) {}
-  // В свежих версиях SDK: чтобы свайп вниз не закрывал приложение во время работы с формулами
-  try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (_) {}
-  // Шапка Telegram в цвет фона
-  try { tg.setHeaderColor && tg.setHeaderColor('secondary_bg_color'); } catch (_) {}
-  try { tg.setBackgroundColor && tg.setBackgroundColor('secondary_bg_color'); } catch (_) {}
+  document.body.classList.add('in-tg');
+  if (['android', 'ios'].includes(tg.platform)) document.body.classList.add('tg-mobile');
 
-  const applyTheme = () => {
-    const scheme = tg.colorScheme === 'dark' ? 'dark' : 'light';
-    document.documentElement.dataset.tgTheme = scheme;
-    document.documentElement.style.colorScheme = scheme;
+  tg.ready();
+  tg.expand();
+  if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
+
+  window.__tgNotify = status => {
+    try { tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(status); } catch (_) {}
   };
-  applyTheme();
-  tg.onEvent && tg.onEvent('themeChanged', applyTheme);
-
-  // На всякий случай: если Telegram передал viewportStableHeight, подгоним под него мобильный layout
-  const applyViewport = () => {
-    const h = tg.viewportStableHeight || (tg.viewportHeight || 0);
-    if (h) document.documentElement.style.setProperty('--tg-viewport-height', h + 'px');
-  };
-  applyViewport();
-  tg.onEvent && tg.onEvent('viewportChanged', applyViewport);
 })();
+
+pickRandomTask();
 </script>
 </body>
 </html>
